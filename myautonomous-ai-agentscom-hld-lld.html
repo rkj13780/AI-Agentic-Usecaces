@@ -1,589 +1,800 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>myautonomous-ai-agents.com – HLD &amp; LLD</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>myautonomous-ai-agents.com - HLD, LLD and Live Demo</title>
+<script>
+window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(b){b.style.display='block';b.textContent+='Script error: '+e.message+' (line '+e.lineno+')\n';}});
+</script>
 <style>
-body{font-family:Segoe UI,Arial,sans-serif;margin:0;padding:28px 40px;color:#1d2330;background:#f6f8fb;line-height:1.5}
-h1{color:#0b4f8a;margin-bottom:4px}h2{color:#0b4f8a;border-bottom:2px solid #d6e2f0;padding-bottom:4px;margin-top:40px}
-h3{color:#0b4f8a;margin-top:26px}h4{margin:16px 0 6px;color:#333}
-.note{background:#fff7e0;border-left:4px solid #f0b400;padding:10px 14px;margin:14px 0;font-size:14px}
-.toc{background:#fff;border:1px solid #cfdbea;border-radius:10px;padding:10px 20px;columns:2;font-size:14px}
-.toc a{color:#0b4f8a;text-decoration:none}
-.layer{background:#fff;border:1px solid #cfdbea;border-radius:10px;padding:10px 14px;margin:10px 0;box-shadow:0 1px 3px #0001}
-.layer h3{margin:0 0 8px;font-size:15px;color:#fff;display:inline-block;padding:3px 10px;border-radius:6px}
+:root{--navy:#0b2440;--blue:#0b4f8a;--ink:#192b3b;--muted:#526577;--line:#d3dee7;--bg:#f3f6f9;--shadow:0 12px 34px rgba(16,36,58,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--blue)}code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#e9eef5;border-radius:4px;padding:.1em .35em;font-size:.88em}
+pre{white-space:pre-wrap;word-break:break-word;background:#1e2633;color:#e3eaf3;border-radius:8px;padding:12px;font-size:.78rem}
+#errbar{display:none;white-space:pre-wrap;background:#9b2323;color:#fff;padding:10px 20px;font:13px monospace}
+.hero{color:#fff;background:linear-gradient(125deg,#0b2440,#0b4f8a 60%,#1f8a5b);padding:46px max(24px,calc((100vw - 1180px)/2)) 34px}
+.eyebrow{color:#bfe6d4;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+h1{margin:10px 0;font-size:clamp(2rem,5vw,3.4rem);line-height:1.05}
+.hero p{max-width:880px;color:#e3edf5}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.button{padding:10px 16px;border-radius:8px;border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:650;background:transparent;cursor:pointer;font-size:1rem}
+.button.primary{background:#fff;color:var(--navy)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px;max-width:1000px}
+.kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 14px}
+.kpi b{display:block;font-size:1.3rem}.kpi span{color:#d3e6f1;font-size:.85rem}
+.tabs{position:sticky;top:0;z-index:8;display:flex;gap:4px;background:#081a2e;padding:0 max(20px,calc((100vw - 1320px)/2))}
+.tabs button{background:none;border:0;color:#bcd3e4;padding:14px 18px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;font-size:.95rem}
+.tabs button.active{color:#fff;border-bottom-color:#5fd3a0}
+.layout{max-width:1320px;margin:24px auto;padding:0 20px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
+nav{position:sticky;top:64px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);max-height:calc(100vh - 80px);overflow:auto}
+nav a{display:block;padding:4px 8px;color:var(--muted);text-decoration:none;border-radius:6px;font-size:.87rem}
+nav a.sub{padding-left:20px;font-size:.8rem}nav a:hover{background:#edf5fa;color:var(--blue)}
+main{min-width:0}
+section{scroll-margin-top:70px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px);margin-bottom:20px;box-shadow:var(--shadow)}
+h2{margin:0 0 6px;font-size:1.55rem}h3{margin:18px 0 8px;font-size:1.08rem}h4{margin:0 0 6px}
+.lead{color:var(--muted);margin-top:0}.small{color:var(--muted);font-size:.87rem}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e6eef8;color:#0b4f8a;font-size:.72rem;font-weight:700;text-transform:uppercase;margin:0 4px 6px 0}
+.badge.lld{background:#eee8ff;color:#4b3a8f}.badge.src{background:#dff3e8;color:#1c6b43}.badge.asm{background:#fff0d1;color:#8a5a00}
+.grid{display:grid;gap:14px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;color:inherit;text-decoration:none;display:block}
+.card ul{margin:0;padding-left:1.1rem}.card li{margin:4px 0;font-size:.89rem}
+.t-blue{background:#f1f8fc}.t-green{background:#f1faf6}.t-purple{background:#f7f4ff}.t-gold{background:#fffaf0}.t-red{background:#fff6f6}
+.layer{border-radius:10px;padding:10px;margin:6px 0;background:#f8fafc;border:1px solid var(--line)}
+.layer h4{display:inline-block;color:#fff;padding:3px 10px;border-radius:6px;font-size:.9rem;margin-bottom:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.box{flex:1 1 150px;background:#eef4fb;border:1px solid #c3d5ea;border-radius:8px;padding:8px 10px;font-size:13px}
-.box b{display:block;color:#0b4f8a;margin-bottom:2px}
-.arrow{text-align:center;color:#7a8ba3;font-size:20px;margin:-4px 0}
+.box{flex:1 1 150px;background:#eef4fb;border:1px solid #c3d5ea;border-radius:8px;padding:8px 10px;font-size:.82rem}
+.box b{display:block;color:#0b4f8a}
+.arrow{text-align:center;color:#7a8ba3;font-size:18px;margin:-2px 0}
 .c1{background:#5b6b82}.c2{background:#2a7ab0}.c3{background:#0b4f8a}.c4{background:#1f8a5b}.c5{background:#8a4fb0}.c6{background:#b0662a}.c7{background:#555}
-table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px;margin:6px 0}th,td{border:1px solid #d6e2f0;padding:6px 9px;text-align:left;vertical-align:top}th{background:#e6eef8}
-ol li,ul li{margin:3px 0}code{background:#e9eef5;padding:1px 5px;border-radius:4px;font-size:12.5px}
-pre{background:#1e2633;color:#e3eaf3;padding:12px 14px;border-radius:8px;font-size:12.5px;overflow-x:auto;line-height:1.45}
-.side{display:grid;grid-template-columns:3fr 1fr;gap:10px}
-.comp{background:#fff;border:1px solid #cfdbea;border-left:5px solid #0b4f8a;border-radius:8px;padding:4px 18px 12px;margin:18px 0}
-.tag{display:inline-block;background:#e6eef8;color:#0b4f8a;font-size:12px;padding:1px 8px;border-radius:10px;margin-right:4px}
-</style></head><body>
+.diagram{border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto;background:#fbfdff;margin:12px 0}
+.diagram svg{display:block;width:100%;height:auto;min-width:820px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#193147}
+svg .n-title{font-size:14px;font-weight:700}svg .n-sub{font-size:11.5px;fill:#496174}
+svg .g-title{font-size:12px;font-weight:700;fill:#3c5a70}
+svg .e-label{font-size:11px;fill:#2f4d63;paint-order:stroke;stroke:#fbfdff;stroke-width:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.88rem}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#e6eef8}
+.callout{border-left:4px solid var(--blue);background:#f0f8fd;padding:11px 14px;margin:12px 0;border-radius:4px}
+.callout.warn{border-color:#d88914;background:#fff8e9}
+.footer{max-width:1320px;padding:0 20px 30px;margin:auto;color:var(--muted);font-size:.85rem}
+.pctl{display:none}
+body.present nav,body.present .footer,body.present .tabs{display:none}
+body.present .layout{display:block;max-width:1280px}
+body.present .hero:not(.active),body.present main>section:not(.active){display:none}
+body.present main>section.active{min-height:calc(100vh - 60px);margin:0}
+body.present .pctl{display:flex;position:fixed;right:18px;bottom:18px;gap:8px;align-items:center;z-index:9;background:var(--navy);color:#fff;padding:8px 10px;border-radius:10px;font-size:.85rem}
+.pctl button{background:#fff;color:var(--navy);border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer}
+/* demo */
+.dm-app{display:none;max-width:1320px;margin:24px auto;padding:0 20px}
+body.tab-demo .layout{display:none}body.tab-demo .dm-app{display:block}
+.dm-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.dm-panel h3{margin:0 0 10px;font-size:1rem}
+.dm-grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.dm-col{display:grid;gap:18px;min-width:0}.dm-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dm-field{margin-bottom:10px}
+.dm-field label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase}
+.dm-field select,.dm-field textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.9rem;background:#fff}
+.dm-field textarea{min-height:64px;resize:vertical}
+.dm-check{display:flex;gap:8px;font-size:.85rem;margin:5px 0}
+.dm-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dm-btn{border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+.dm-btn.sec{background:#e9f0f5;color:var(--ink)}.dm-btn:disabled{opacity:.45;cursor:not-allowed}
+.dm-chip{display:inline-block;padding:1px 7px;border-radius:999px;background:#e6eef8;color:#0b4f8a;font-size:.7rem;font-weight:700;margin:2px 3px 0 0}
+.dm-scen{display:grid;gap:6px}
+.dm-scen button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:.85rem;font-weight:650}
+.dm-scen button:hover{border-color:var(--blue);background:#f1f8fc}.dm-scen small{display:block;color:var(--muted);font-weight:400}
+.dm-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dm-step{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font:inherit;position:relative;color:var(--ink)}
+.dm-step .n{font-size:.64rem;color:var(--muted);font-weight:700}.dm-step .t{display:block;font-weight:700;font-size:.84rem;margin:2px 0}
+.dm-step .m{font-size:.72rem;color:var(--muted)}.dm-step .s{position:absolute;top:6px;right:9px;font-weight:800}
+.dm-step.running{border-color:var(--blue);box-shadow:0 0 0 3px rgba(11,79,138,.25)}
+.dm-step.ok{background:#effaf4;border-color:#8fd0ad}.dm-step.warn{background:#fff8e9;border-color:#e3b55e}
+.dm-step.fail{background:#fff0f0;border-color:#e59a9a}.dm-step.skip{opacity:.5}.dm-step.sel{outline:2px solid var(--navy)}
+.dm-sum{padding:9px 12px;border-radius:8px;background:#f1f8fc;font-size:.87rem}
+.dm-detail pre{max-height:340px;overflow:auto}
+.dm-events{font:12px ui-monospace,Menlo,Consolas,monospace;max-height:300px;overflow:auto;background:#1e2633;color:#cfe3f1;border-radius:8px;padding:10px}
+.dm-events div{margin:2px 0}.ev-ok{color:#7fe0a8}.ev-warn{color:#f3c76b}.ev-fail{color:#ff9b9b}
+.dm-result{font-size:.9rem;white-space:pre-wrap}
+.dm-status{display:inline-block;font-size:.66rem;font-weight:800;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-bottom:6px}
+.st-succeeded{background:#dff3e8;color:#1c6b43}.st-partial{background:#fff0d1;color:#8a5a00}.st-failed,.st-rejected{background:#ffe3e3;color:#9b2323}
+.dm-tasks{font-size:.78rem}.dm-tasks td,.dm-tasks th{padding:4px 6px}
+.dm-trace .row2{display:grid;grid-template-columns:210px 1fr 60px;gap:8px;align-items:center;font-size:.76rem;margin:4px 0}
+.dm-trace .bar{height:11px;background:#eef3f7;border-radius:3px;position:relative}
+.dm-trace .bar i{position:absolute;top:0;height:11px;border-radius:3px;background:#5aa7d8}
+.dm-trace .bar i.warn{background:#e3b55e}.dm-trace .bar i.fail{background:#e07c7c}
+@media (max-width:1000px){.layout,.dm-grid,.dm-two{grid-template-columns:1fr}nav{position:static;max-height:none}.three,.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.two,.three,.kpis{grid-template-columns:1fr}}
+@media print{.tabs,nav,.hero-actions,.pctl{display:none!important}.layout{display:block}section{box-shadow:none;break-inside:avoid}.diagram svg{min-width:0}}
+</style>
+</head>
+<body>
+<div id="errbar"></div>
 
-<h1>myautonomous-ai-agents.com</h1>
-<div style="font-size:17px">Autonomous AI Agent Orchestration Platform: High-Level Design (HLD) &amp; Low-Level Design (LLD)</div>
+<header class="hero" id="top">
+  <div class="eyebrow">Solution architecture - HLD + LLD - Reference design</div>
+  <h1>myautonomous-ai-agents.com<br>Autonomous AI Agent Platform</h1>
+  <p>End-to-end architecture for a platform where users and events launch autonomous agent jobs. The platform plans tasks,
+     enforces policy and human approval, executes tools in sandboxes or on the user's own PC through a Desktop Agent, and streams
+     progress live to the UI.</p>
+  <div class="hero-actions">
+    <button class="button primary" type="button" data-goto="arch">View architecture</button>
+    <button class="button" type="button" data-goto="demo">&#9654; Live demo</button>
+    <button class="button" type="button" id="presentBtn">Present slides</button>
+    <button class="button" type="button" onclick="window.print()">Print / PDF</button>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>7</b><span>Architecture layers</span></div>
+    <div class="kpi"><b>12</b><span>Components with LLD</span></div>
+    <div class="kpi"><b>HITL</b><span>Human approval for risky actions</span></div>
+    <div class="kpi"><b>Live</b><span>WebSocket/SSE job streaming</span></div>
+  </div>
+</header>
 
-<div class="note"><b>Scope note:</b> This is a reference design for a platform that runs autonomous AI agents for software engineering, research, documentation and desktop automation. Component names, APIs, schemas and technology choices are suggestions to adapt to your own environment.</div>
-
-<div class="toc">
-<b>Part A: HLD</b><br>
-<a href="#a1">1. Purpose &amp; scope</a><br>
-<a href="#a2">2. High-level architecture</a><br>
-<a href="#a3">3. Component summary</a><br>
-<a href="#a4">4. Key end-to-end flows</a><br>
-<a href="#a5">5. Cross-cutting concerns</a><br>
-<a href="#a6">6. Technology mapping</a><br>
-<b>Part B: LLD</b><br>
-<a href="#b1">B1. Web UI</a><br>
-<a href="#b2">B2. API Gateway &amp; Identity</a><br>
-<a href="#b3">B3. Realtime Event Channel</a><br>
-<a href="#b4">B4. Job Service</a><br>
-<a href="#b5">B5. Orchestrator Service</a><br>
-<a href="#b6">B6. Trigger Service</a><br>
-<a href="#b7">B7. Catalog Service</a><br>
-<a href="#b8">B8. Project Service</a><br>
-<a href="#b9">B9. Dispatcher &amp; Worker Manager</a><br>
-<a href="#b10">B10. Agent Runtime</a><br>
-<a href="#b11">B11. Tool Executor</a><br>
-<a href="#b12">B12. LLM Gateway &amp; Model Registry</a><br>
-<a href="#b13">B13. Integration Connectors</a><br>
-<a href="#b14">B14. Notification Service</a><br>
-<a href="#b15">B15. Data Layer (schema)</a><br>
-<a href="#b16">B16. Secrets &amp; Security</a><br>
-<a href="#b17">B17. Observability &amp; Governance</a><br>
-<a href="#b18">B18. Deployment topology</a>
+<div class="tabs">
+  <button type="button" data-tab="arch" class="active">Architecture</button>
+  <button type="button" data-tab="demo">&#9654; Live demo</button>
 </div>
 
-<!-- ======================= PART A: HLD ======================= -->
-<h2 id="a1">Part A: High-Level Design</h2>
-<h3>1. Purpose &amp; scope</h3>
-<p><b>myautonomous-ai-agents.com</b> lets people and automations hand tasks to autonomous AI agents. Examples: fix a bug, review a PR, write a design doc, triage Jira tickets, or operate a desktop. The platform:</p>
-<ul>
-<li>sets up an isolated <b>workspace</b> (container/VM) for each job, usually with a cloned Git repo;</li>
-<li>runs an <b>agent loop</b> where an LLM repeatedly picks tools (shell, file edits, git, search, Jira…) until the goal is met;</li>
-<li>streams progress live, asks humans for input when blocked, and returns PRs, files, summaries and typed <b>structured outputs</b>;</li>
-<li>lets a long-running <b>orchestrator</b> agent split work into several sub-jobs and coordinate them;</li>
-<li>packages repeatable work as <b>playbooks, agent definitions, custom tools, skills and triggers</b> (cron / GitHub events / webhooks).</li>
-</ul>
+<div class="layout">
+<nav>
+  <strong>Contents</strong>
+  <a href="#overview">1. Overview</a>
+  <a href="#layers">2. Layered architecture</a>
+  <a href="#hld">3. High-Level Design</a>
+  <a href="#runtime">4. Job lifecycle sequence</a>
+  <a href="#lld-index">5. Low-Level Design</a>
+  <a class="sub" href="#lld-webui">5.1 Web UI &amp; CLI</a>
+  <a class="sub" href="#lld-desktop">5.2 Desktop Agent</a>
+  <a class="sub" href="#lld-events">5.3 Event sources</a>
+  <a class="sub" href="#lld-sso">5.4 SSO / Identity</a>
+  <a class="sub" href="#lld-gateway">5.5 API Gateway</a>
+  <a class="sub" href="#lld-realtime">5.6 Realtime channel</a>
+  <a class="sub" href="#lld-orch">5.7 Job orchestrator &amp; planner</a>
+  <a class="sub" href="#lld-policy">5.8 Policy &amp; approvals</a>
+  <a class="sub" href="#lld-exec">5.9 Execution plane</a>
+  <a class="sub" href="#lld-tools">5.10 Tools &amp; model gateway</a>
+  <a class="sub" href="#lld-memory">5.11 Memory &amp; documents</a>
+  <a class="sub" href="#lld-platform">5.12 Platform &amp; observability</a>
+  <a href="#stack">6. Technology stack</a>
+  <a href="#data">7. Data model &amp; APIs</a>
+  <a href="#security">8. Security</a>
+  <a href="#deployment">9. Deployment</a>
+  <a href="#roadmap">10. Delivery plan</a>
+</nav>
 
-<h3 id="a2">2. High-level architecture</h3>
-<div class="side"><div>
-<div class="layer"><h3 class="c1">① Clients &amp; Entry Points</h3><div class="row">
-<div class="box"><b>Web UI</b>SPA: chat, job view, live plan/tasks, document panel</div>
-<div class="box"><b>Desktop Agent</b>Local Windows worker for computer use on the user's own PC</div>
-<div class="box"><b>CLI / IDE plug-ins</b>Developer tooling, API clients</div>
-<div class="box"><b>Event sources</b>GitHub webhooks, custom webhooks, cron</div>
-</div></div>
-<div class="arrow">▼</div>
-<div class="layer"><h3 class="c2">② Edge</h3><div class="row">
-<div class="box"><b>SSO / Identity</b>OIDC (corporate IdP), users, teams, spaces, roles</div>
-<div class="box"><b>API Gateway</b>REST <code>/v1/*</code>, authN/Z, rate limits, webhook token check</div>
-<div class="box"><b>Realtime channel</b>WebSocket/SSE that streams job events to the UI</div>
-</div></div>
-<div class="arrow">▼</div>
-<div class="layer"><h3 class="c3">③ Control Plane</h3><div class="row">
-<div class="box"><b>Job Service</b>Job CRUD, state machine, messaging</div>
-<div class="box"><b>Orchestrator Service</b>Parent→child jobs, wake-up notifications</div>
-<div class="box"><b>Trigger Service</b>Cron, GitHub events, custom webhooks</div>
-<div class="box"><b>Catalog Service</b>Playbooks, Agent Definitions, Tools, Skills</div>
-<div class="box"><b>Project Service</b>Sharing, env vars</div>
-<div class="box"><b>Notification Service</b>Parent wake-ups, UI, email</div>
-</div></div>
-<div class="arrow">▼ dispatch via queue</div>
-<div class="layer"><h3 class="c4">④ Execution Plane</h3><div class="row">
-<div class="box"><b>Dispatcher</b>Worker selection &amp; provisioning</div>
-<div class="box"><b>Linux containers</b>Default code/chat jobs</div>
-<div class="box"><b>Windows containers</b>Windows builds/tools</div>
-<div class="box"><b>Computer-use VMs</b>Desktop VM or user's local PC</div>
-<div class="box"><b>External harnesses</b>Third-party coding agents</div>
-</div>
-<div class="row" style="margin-top:8px"><div class="box" style="flex:4"><b>Agent Runtime + Tool Executor (inside each worker)</b>Prompt assembly → LLM call → tool calls → observation → repeat, until <code>task_complete</code>.</div></div></div>
-<div class="arrow">▼</div>
-<div class="layer"><h3 class="c5">⑤ AI Layer</h3><div class="row">
-<div class="box"><b>LLM Gateway</b>One API in front of many providers / on-prem models</div>
-<div class="box"><b>Model Registry</b>Model keys, cost multipliers, routing policy</div>
-<div class="box"><b>Metering</b>Tokens, cost, quotas</div>
-</div></div>
-</div><div>
-<div class="layer"><h3 class="c6">⑥ Integrations</h3><div class="row">
-<div class="box"><b>Git forge</b>clone, PRs, code search, webhooks</div>
-<div class="box"><b>Jira</b>issues, sprints, comments</div>
-<div class="box"><b>MCP servers</b>user-registered tools</div>
-<div class="box"><b>SMTP</b>email</div>
-<div class="box"><b>Web search</b></div>
-</div></div>
-<div class="layer"><h3 class="c7">⑦ Data</h3><div class="row">
-<div class="box"><b>PostgreSQL</b>metadata</div>
-<div class="box"><b>Event bus</b>dispatch, events</div>
-<div class="box"><b>Object store</b>artifacts, transcripts</div>
-<div class="box"><b>Redis</b>cache, locks, presence</div>
-<div class="box"><b>Vault</b>secrets</div>
-</div></div>
-<div class="layer"><h3 class="c3">⑧ Governance</h3><div class="row">
-<div class="box"><b>RBAC</b>private · team · space · global</div>
-<div class="box"><b>Attribution</b>PR footer</div>
-<div class="box"><b>Policy engine</b>checks, audit</div>
-</div></div>
-</div></div>
+<main id="main">
+<section id="overview">
+  <span class="badge">Overview</span>
+  <h2>1. Purpose and design principles</h2>
+  <p class="lead">Let people, schedules, and events hand a goal to an autonomous agent. The agent plans, acts through tools, and reports back safely and auditably.</p>
+  <div class="grid three">
+    <div class="card t-blue"><h4>Jobs, not chats</h4>Every goal becomes a durable job with a plan, tasks, state, and an event stream.</div>
+    <div class="card t-red"><h4>Least privilege</h4>Agents act with scoped, short-lived credentials limited to the user's space and role.</div>
+    <div class="card t-gold"><h4>Human in the loop</h4>High-risk actions pause for explicit approval. Forbidden actions never run.</div>
+    <div class="card t-green"><h4>Isolated execution</h4>Tools run in sandboxes. Computer use runs only on the user's own PC with consent.</div>
+    <div class="card t-purple"><h4>Bounded autonomy</h4>Step, time, and cost budgets on every job, plus a kill switch.</div>
+    <div class="card"><h4>Fully observable</h4>Every plan, tool call, and approval is traced, streamed, and audited.</div>
+  </div>
+  <div class="callout warn"><b>Source note:</b> Layers &#9312; and &#9313; come from your document. Layers &#9314;&ndash;&#9318; were cut off in the attachment, so they are a typical design, marked <span class="badge asm">Assumed</span>.</div>
+</section>
 
-<h3 id="a3">3. Component summary</h3>
-<table>
-<tr><th>Component</th><th>Responsibility</th></tr>
-<tr><td>Web UI</td><td>Chat with agents; live job view; plan/task/document panels; catalog management</td></tr>
-<tr><td>API Gateway &amp; Identity</td><td>Single entry point; SSO; RBAC; rate limiting; webhook authentication</td></tr>
-<tr><td>Realtime Channel</td><td>Pushes job events (steps, plan, questions, completion) to subscribed clients</td></tr>
-<tr><td>Job Service</td><td>Source of truth for jobs, their state machine, messages and outputs</td></tr>
-<tr><td>Orchestrator Service</td><td>Long-lived manager agents that delegate and coordinate child jobs</td></tr>
-<tr><td>Trigger Service</td><td>Starts jobs from cron schedules, GitHub events and custom webhooks</td></tr>
-<tr><td>Catalog Service</td><td>Reusable playbooks, agent definitions, tools (cmd/MCP) and skills</td></tr>
-<tr><td>Project Service</td><td>Grouping, sharing, env vars injected into jobs</td></tr>
-<tr><td>Dispatcher &amp; Worker Manager</td><td>Provisions sandboxes, assigns jobs to workers, manages worker lifecycle</td></tr>
-<tr><td>Agent Runtime</td><td>The agent loop: context, LLM calls, tool calling, plan/tasks, completion rules</td></tr>
-<tr><td>Tool Executor</td><td>Runs built-in, custom cmd and MCP tools safely with timeouts</td></tr>
-<tr><td>LLM Gateway</td><td>Provider abstraction, routing, retries, metering</td></tr>
-<tr><td>Integration Connectors</td><td>Git forge, Jira, SMTP, search, MCP</td></tr>
-<tr><td>Notification Service</td><td>Wakes parent orchestrators, notifies users</td></tr>
-<tr><td>Data Layer</td><td>PostgreSQL, object store, Redis, event bus, Vault</td></tr>
-</table>
+<section id="layers">
+  <span class="badge">HLD</span>
+  <h2>2. Layered architecture</h2>
+  <div class="layer"><h4 class="c1">&#9312; Clients &amp; Entry Points</h4> <span class="badge src">From source</span><div class="row">
+    <div class="box"><b>Web UI</b>SPA: chat, job view, live plan/tasks, document panel</div>
+    <div class="box"><b>Desktop Agent</b>Local Windows worker for computer use on the user's own PC</div>
+    <div class="box"><b>CLI / IDE plug-ins</b>Developer tooling, API clients</div>
+    <div class="box"><b>Event sources</b>GitHub webhooks, custom webhooks, cron</div></div></div>
+  <div class="arrow">&#9660;</div>
+  <div class="layer"><h4 class="c2">&#9313; Edge</h4> <span class="badge src">From source</span><div class="row">
+    <div class="box"><b>SSO / Identity</b>OIDC (corporate IdP), users, teams, spaces, roles</div>
+    <div class="box"><b>API Gateway</b>REST <code>/v1/*</code>, authN/Z, rate limits, webhook token check</div>
+    <div class="box"><b>Realtime channel</b>WebSocket/SSE that streams job events to the UI</div></div></div>
+  <div class="arrow">&#9660;</div>
+  <div class="layer"><h4 class="c3">&#9314; Control Plane</h4> <span class="badge asm">Assumed</span><div class="row">
+    <div class="box"><b>Job orchestrator</b>Durable job state machine, retries, budgets</div>
+    <div class="box"><b>Planner</b>Goal to task graph (DAG), re-planning</div>
+    <div class="box"><b>Policy &amp; approvals</b>Risk classification, human-in-the-loop</div>
+    <div class="box"><b>Scheduler / dispatcher</b>Routes tasks to cloud or desktop workers</div></div></div>
+  <div class="arrow">&#9660;</div>
+  <div class="layer"><h4 class="c4">&#9315; Execution Plane</h4> <span class="badge asm">Assumed</span><div class="row">
+    <div class="box"><b>Agent runtime</b>Reason-act loop per task</div>
+    <div class="box"><b>Sandboxes</b>Ephemeral containers / microVMs</div>
+    <div class="box"><b>Desktop bridge</b>Secure tunnel to Desktop Agents</div></div></div>
+  <div class="arrow">&#9660;</div>
+  <div class="layer"><h4 class="c5">&#9316; Tools, Integrations &amp; Models</h4> <span class="badge asm">Assumed</span><div class="row">
+    <div class="box"><b>Tool registry</b>Typed tool schemas (e.g., MCP), scopes</div>
+    <div class="box"><b>Connectors</b>GitHub, Jira, email, storage</div>
+    <div class="box"><b>Model gateway</b>LLM routing, quotas, metering</div>
+    <div class="box"><b>Secrets broker</b>Short-lived scoped credentials</div></div></div>
+  <div class="arrow">&#9660;</div>
+  <div class="layer"><h4 class="c6">&#9317; Memory &amp; Data</h4> <span class="badge asm">Assumed</span><div class="row">
+    <div class="box"><b>Job store</b>Jobs, tasks, events (PostgreSQL)</div>
+    <div class="box"><b>Documents &amp; artifacts</b>Object storage</div>
+    <div class="box"><b>Agent memory</b>Vector index, per-space</div></div></div>
+  <div class="arrow">&#9660;</div>
+  <div class="layer"><h4 class="c7">&#9318; Platform &amp; Observability</h4> <span class="badge asm">Assumed</span><div class="row">
+    <div class="box"><b>Telemetry</b>OpenTelemetry traces of every step</div>
+    <div class="box"><b>Audit &amp; SIEM</b>Immutable action log</div>
+    <div class="box"><b>Evaluation</b>Agent task success benchmarks</div>
+    <div class="box"><b>CI/CD &amp; IaC</b>Environments, canaries</div></div></div>
+</section>
 
-<h3 id="a4">4. Key end-to-end flows</h3>
-<h4>4.1 Job lifecycle (Code mode)</h4>
-<ol>
-<li>Client calls <code>POST /v1/jobs</code> (prompt, mode, repo, model, files, output schema).</li>
-<li>The Job Service saves the job (<i>queued</i>) and publishes <code>job.dispatch</code>.</li>
-<li>The Dispatcher provisions a sandbox, injects env and secrets, clones the repo, and starts the Agent Runtime (<i>running</i>).</li>
-<li>Agent loop: LLM → tool → observation. Every step goes to the event bus, then the Realtime channel, then the UI.</li>
-<li><code>ask_user</code> moves the job to <i>waiting_for_input</i> and the parent or user is notified. A reply resumes it.</li>
-<li>The agent opens a PR with the attribution footer. Artifacts go to the object store.</li>
-<li><code>task_complete</code> sets the job to <i>completed</i>. The Notification Service wakes the parent orchestrator.</li>
-</ol>
-<h4>4.2 Orchestrated multi-job work</h4>
-<p>The orchestrator does intake (clarifies the ask) and dispatches child jobs, then ends its turn. When a child finishes or asks a question, the orchestrator is resumed. It reads the child's typed <code>outputs</code>, chains the next job, and reports back to the user.</p>
-<h4>4.3 Automation trigger</h4>
-<p>A webhook, cron tick or GitHub event arrives. The Trigger Service matches it to an automation, fills in the template with <code>event.*</code>/<code>webhook.*</code> data, and creates a job under the configured project.</p>
+<section id="hld">
+  <span class="badge">HLD</span>
+  <h2>3. High-Level Design</h2>
+  <p class="lead">Jobs flow from entry points through the edge into a durable control plane. Execution is isolated, and events stream back in real time.</p>
+  <div class="diagram" data-diagram="hld"></div>
+  <table>
+    <thead><tr><th>#</th><th>Component</th><th>Owns</th><th>Does not own</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Web UI &amp; CLI</td><td>Goal entry, live plan view, approvals, documents</td><td>Executing tools, holding secrets</td></tr>
+      <tr><td>2</td><td>Desktop Agent</td><td>Local computer use on the user's PC, with consent</td><td>Acting on other users' machines</td></tr>
+      <tr><td>3</td><td>Event sources</td><td>Webhooks and cron triggers that create jobs</td><td>Bypassing gateway checks</td></tr>
+      <tr><td>4</td><td>SSO / Identity</td><td>Users, teams, spaces, roles</td><td>Per-task tool credentials</td></tr>
+      <tr><td>5</td><td>API Gateway</td><td>/v1/* routing, authN/Z, rate limits, webhook tokens</td><td>Job logic</td></tr>
+      <tr><td>6</td><td>Realtime channel</td><td>Streaming job events to subscribers</td><td>Authoritative job state</td></tr>
+      <tr><td>7</td><td>Orchestrator &amp; planner</td><td>Job state machine, plan DAG, budgets</td><td>Running tool code</td></tr>
+      <tr><td>8</td><td>Policy &amp; approvals</td><td>Risk decisions, approval workflow</td><td>Decisions delegated to the model</td></tr>
+      <tr><td>9</td><td>Execution plane</td><td>Agent loop, sandboxes, desktop bridge</td><td>Long-lived credentials</td></tr>
+      <tr><td>10</td><td>Tools &amp; model gateway</td><td>Tool registry, connectors, LLM access, secrets</td><td>Policy decisions</td></tr>
+      <tr><td>11</td><td>Memory &amp; documents</td><td>Job data, artifacts, per-space memory</td><td>Cross-space data sharing</td></tr>
+      <tr><td>12</td><td>Platform</td><td>Telemetry, audit, evaluation, delivery</td><td>Unredacted secret logging</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>Critical boundary:</b> The model proposes actions, but the policy engine decides. Every tool call passes through policy and runs with credentials scoped to that one task.</div>
+</section>
 
-<h3 id="a5">5. Cross-cutting concerns</h3>
-<table>
-<tr><th>Concern</th><th>Approach</th></tr>
-<tr><td>Security</td><td>One sandbox per job; per-user tokens; secrets are write-only; webhook shared secrets; RBAC on every object</td></tr>
-<tr><td>Scalability</td><td>Stateless services; queue-based dispatch; autoscaled worker pools</td></tr>
-<tr><td>Reliability</td><td>Persisted state and history; jobs can resume; idempotent dispatch; heartbeats; tool timeouts</td></tr>
-<tr><td>Observability</td><td>Per-job transcripts; OpenTelemetry traces; token/cost metrics</td></tr>
-<tr><td>Governance</td><td>PR attribution; policy engine; audit log</td></tr>
-<tr><td>Cost</td><td>Per-job model choice; cost multipliers; quotas; lean context retrieval</td></tr>
-</table>
+<section id="runtime">
+  <span class="badge">HLD</span>
+  <h2>4. Job lifecycle sequence</h2>
+  <div class="diagram" data-diagram="seq"></div>
+</section>
 
-<h3 id="a6">6. Technology mapping</h3>
-<table>
-<tr><th>Layer</th><th>Suggested choices</th></tr>
-<tr><td>Frontend</td><td>React / Next.js, TypeScript, WebSocket/SSE</td></tr>
-<tr><td>Services</td><td>.NET 8 / Node / Python FastAPI microservices; gRPC internally, REST externally</td></tr>
-<tr><td>Event bus</td><td>Kafka (events) + RabbitMQ / Redis Streams (work queues)</td></tr>
-<tr><td>Data</td><td>PostgreSQL, S3-compatible object store, Redis, HashiCorp Vault</td></tr>
-<tr><td>Execution</td><td>Kubernetes (Linux + Windows node pools), KubeVirt/vSphere VM pool</td></tr>
-<tr><td>AI</td><td>LiteLLM-style gateway in front of hosted and on-prem models; MCP</td></tr>
-<tr><td>Observability</td><td>OpenTelemetry, Prometheus/Grafana, ELK/Loki</td></tr>
-</table>
+<section id="lld-index">
+  <span class="badge lld">LLD</span>
+  <h2>5. Low-Level Design: component index</h2>
+  <p class="lead">Each component is broken down into modules, interfaces, and failure behavior. Dashed arrows show asynchronous, fallback, or read-only paths.</p>
+  <div class="grid three" id="lldCards"></div>
+</section>
 
-<!-- ======================= PART B: LLD ======================= -->
-<h2>Part B: Low-Level Design</h2>
-<p>For each component this section gives its responsibilities, internal modules, interfaces (APIs/events), data, key algorithms, and failure handling.</p>
+<section id="stack">
+  <span class="badge">Stack</span>
+  <h2>6. Example technology stack</h2>
+  <table>
+    <thead><tr><th>Layer</th><th>Example choice</th><th>Alternatives</th></tr></thead>
+    <tbody>
+      <tr><td>Web UI</td><td>React + TypeScript, WebSocket client</td><td>Angular, Vue</td></tr>
+      <tr><td>Desktop Agent</td><td>.NET (Windows), UI Automation, signed MSIX</td><td>Electron + native helpers</td></tr>
+      <tr><td>CLI / IDE</td><td>Go or Node CLI, VS Code extension</td><td>Python CLI, JetBrains plug-in</td></tr>
+      <tr><td>Identity</td><td>Entra ID / Okta (OIDC), SCIM</td><td>Keycloak</td></tr>
+      <tr><td>API Gateway</td><td>Azure API Management / Kong</td><td>AWS API Gateway, Envoy</td></tr>
+      <tr><td>Realtime</td><td>Azure Web PubSub / SignalR</td><td>Socket.IO, Ably, SSE</td></tr>
+      <tr><td>Orchestration</td><td>Temporal (durable workflows)</td><td>Durable Functions, Step Functions</td></tr>
+      <tr><td>Policy</td><td>OPA / Cedar</td><td>Custom rules engine</td></tr>
+      <tr><td>Sandboxes</td><td>Firecracker / gVisor / ACA dynamic sessions</td><td>Kata Containers, E2B</td></tr>
+      <tr><td>Tools</td><td>MCP servers, typed JSON-schema tools</td><td>OpenAPI tools</td></tr>
+      <tr><td>Models</td><td>Model gateway to approved LLMs</td><td>LiteLLM, cloud AI gateways</td></tr>
+      <tr><td>Data</td><td>PostgreSQL, Blob/S3, pgvector</td><td>Cosmos DB, OpenSearch</td></tr>
+      <tr><td>Messaging</td><td>Service Bus / Kafka</td><td>NATS, RabbitMQ</td></tr>
+      <tr><td>Observability</td><td>OpenTelemetry, Grafana/Azure Monitor, SIEM</td><td>Datadog, Splunk</td></tr>
+    </tbody>
+  </table>
+</section>
 
-<!-- B1 -->
-<div class="comp" id="b1"><h3>B1. Web UI</h3>
-<span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">WebSocket</span>
-<h4>Modules</h4>
-<table>
-<tr><th>Module</th><th>Description</th></tr>
-<tr><td>Conversation view</td><td>Chat thread with the orchestrator or a job; Markdown rendering; option buttons for <code>ask_user</code> (2–3 choices, single/multi-select)</td></tr>
-<tr><td>Job inspector</td><td>Live step timeline, tool-call cards (collapsible), plan &amp; task panels, diff viewer, files</td></tr>
-<tr><td>Document panel</td><td>Renders Markdown or sandboxed HTML (iframe, <code>sandbox="allow-scripts"</code>, strict CSP)</td></tr>
-<tr><td>Catalog screens</td><td>CRUD forms for playbooks, agents, tools, triggers, projects; JSON-schema-driven parameter forms</td></tr>
-<tr><td>State store</td><td>Server state cache (React Query) + event reducer applying realtime events by <code>seq</code></td></tr>
-</table>
-<h4>Behaviour</h4>
-<ul>
-<li>On opening a job: <code>GET /v1/jobs/{id}?detail=all</code>, then subscribe to <code>job:{id}</code> with <code>lastSeq</code> to fill any gap.</li>
-<li>Events are applied in order of <code>seq</code>; duplicates are ignored, which makes the stream idempotent.</li>
-<li>Reconnect with exponential backoff (1s → 30s) and replay from <code>lastSeq</code>.</li>
-</ul>
-</div>
+<section id="data">
+  <span class="badge">Data</span>
+  <h2>7. Data model &amp; APIs</h2>
+  <div class="grid two">
+<pre>Job {
+  job_id, space_id, created_by, trigger: ui|cli|webhook|cron,
+  goal, status: queued|planning|running|awaiting_approval
+                |succeeded|failed|cancelled,
+  budget: { max_steps, max_minutes, max_cost_usd },
+  usage:  { steps, minutes, cost_usd }
+}
+Task {
+  task_id, job_id, depends_on[], tool, args,
+  risk: low|medium|high|forbidden,
+  target: cloud|desktop, status, attempts, output_ref
+}
+Approval { approval_id, task_id, approver, decision, ts }
+Event    { seq, job_id, type, payload, ts }</pre>
+<pre>POST /v1/jobs                    create job (202 + job_id)
+GET  /v1/jobs/{id}               job + plan + tasks
+POST /v1/jobs/{id}/cancel        kill switch
+POST /v1/approvals/{id}          approve | reject
+GET  /v1/jobs/{id}/events        SSE stream
+WS   /v1/realtime                subscribe(job_id)
+POST /v1/hooks/{source}          webhook (signed)
+POST /v1/desktop/register        Desktop Agent pairing
+GET  /v1/documents/{id}          artifact download</pre>
+  </div>
+</section>
 
-<!-- B2 -->
-<div class="comp" id="b2"><h3>B2. API Gateway &amp; Identity</h3>
-<span class="tag">Envoy / Kong</span><span class="tag">OIDC</span>
-<h4>Responsibilities</h4>
-<ul>
-<li>TLS termination, routing <code>/v1/*</code> to services, request IDs, CORS.</li>
-<li>AuthN: OIDC authorization-code + PKCE for the UI; personal API tokens for CLI; mTLS service tokens for workers.</li>
-<li>AuthZ: JWT claims (<code>sub, teams[], spaces[], role</code>), with per-object checks done in each service.</li>
-<li>Rate limiting: token bucket per user (e.g. 60 job creations/min) and per webhook.</li>
-<li>Webhook auth: GitHub HMAC-SHA256 signature check; custom webhook <code>X-Agent-Token</code> constant-time compare.</li>
-</ul>
-<h4>Authorization model</h4>
-<pre>can_read(user, obj) =
-    obj.owner == user
- || obj.visibility == 'global'
- || (obj.visibility == 'team'  &amp;&amp; obj.team_ids  ∩ user.teams  ≠ ∅)
- || (obj.visibility == 'space' &amp;&amp; obj.space_ids ∩ user.spaces ≠ ∅)
- || user.id ∈ obj.shared_user_ids
-can_write(user, obj) = obj.owner == user || user.role ∈ {admin} || member_role(user, obj) ∈ {owner, admin}</pre>
-<h4>Identity API</h4>
-<table><tr><th>Endpoint</th><th>Purpose</th></tr>
-<tr><td><code>GET /v1/me</code></td><td>Profile (id, username, displayName, email, role)</td></tr>
-<tr><td><code>GET /v1/me/teams</code></td><td>Teams with roles</td></tr>
-<tr><td><code>GET /v1/me/spaces</code></td><td>Accessible spaces</td></tr></table>
-</div>
+<section id="security">
+  <span class="badge">Security</span>
+  <h2>8. Security &amp; governance for autonomous agents</h2>
+  <div class="grid two">
+    <div class="card t-red"><h4>Action safety</h4><ul><li>Risk tiers per tool and argument</li><li>Approval for high-risk; deny-list for forbidden</li><li>Step, time, and cost budgets with a kill switch</li></ul></div>
+    <div class="card t-blue"><h4>Credentials</h4><ul><li>Short-lived, task-scoped tokens from the secrets broker</li><li>Agents never see raw secrets</li><li>Webhook HMAC signatures and replay protection</li></ul></div>
+    <div class="card t-gold"><h4>Prompt-injection resilience</h4><ul><li>Tool outputs and web content treated as untrusted</li><li>Injected text cannot alter policy or scopes</li><li>Egress allowlists from sandboxes</li></ul></div>
+    <div class="card t-green"><h4>Desktop Agent</h4><ul><li>Explicit pairing and user consent per session</li><li>Visible indicator and local stop button</li><li>Runs only on the user's own device</li></ul></div>
+  </div>
+</section>
 
-<!-- B3 -->
-<div class="comp" id="b3"><h3>B3. Realtime Event Channel</h3>
-<span class="tag">WebSocket</span><span class="tag">Redis pub/sub</span>
-<ul>
-<li>Stateless WS gateway pods; clients subscribe to topics <code>job:{id}</code>, <code>user:{id}</code>.</li>
-<li>Consumes the <code>job-events</code> Kafka topic → fans out to local subscribers via Redis pub/sub.</li>
-<li>Replay: recent events are read from <code>job_events</code> table (or Redis stream cache, 1h TTL) for <code>seq &gt; lastSeq</code>.</li>
-<li>Each subscription is authorized with the same <code>can_read</code> rule as the REST API.</li>
-</ul>
-<h4>Event envelope</h4>
-<pre>{
-  "jobId": "uuid", "seq": 1842, "ts": "2025-01-01T10:00:00Z",
-  "type": "step.tool_call | step.tool_result | step.message | plan.updated |
-           tasks.updated | document.updated | job.status | job.question | job.completed",
-  "payload": { ... }
-}</pre>
-</div>
+<section id="deployment">
+  <span class="badge">Deployment</span>
+  <h2>9. Deployment topology</h2>
+  <div class="diagram" data-diagram="deploy"></div>
+  <ul>
+    <li>Control plane and execution plane are deployed separately. Sandboxes run in an isolated network with egress allowlists.</li>
+    <li>Desktop Agents connect outbound only (no inbound ports on user PCs).</li>
+    <li>Separate dev, test, and prod environments, with canary releases for planner prompts and models.</li>
+  </ul>
+</section>
 
-<!-- B4 -->
-<div class="comp" id="b4"><h3>B4. Job Service</h3>
-<span class="tag">Core</span><span class="tag">PostgreSQL</span><span class="tag">Outbox pattern</span>
-<h4>API</h4>
-<table><tr><th>Endpoint</th><th>Description</th></tr>
-<tr><td><code>POST /v1/jobs</code></td><td>Create. Body: <code>prompt, mode, repoUrl?, branch?, model?, harness?, isGuided?, projectId?, parentJobId?, files[]?, outputParameters[]?</code></td></tr>
-<tr><td><code>GET /v1/jobs?active=true</code></td><td>List active jobs visible to caller</td></tr>
-<tr><td><code>GET /v1/jobs/{id}/status</code></td><td>Poll: status, latest progress, plan, tasks, pending question</td></tr>
-<tr><td><code>GET /v1/jobs/{id}?detail=summary|status|plan|tasks|history|all&amp;historyCount=N</code></td><td>Read context; history capped at 50</td></tr>
-<tr><td><code>POST /v1/jobs/{id}/messages</code></td><td>Send input (works in any state; re-opens completed/failed jobs)</td></tr>
-<tr><td><code>POST /v1/jobs/{id}/kill</code></td><td>Cancel</td></tr>
-<tr><td><code>POST /v1/jobs/{id}/complete</code> (worker-only)</td><td>Submit summary + outputs; validated against schema</td></tr>
-</table>
-<h4>State machine</h4>
-<pre>            create
-              │
-          [queued] ──kill──► [killed]
-              │ dispatcher picks
-        [provisioning] ──error──► [failed]
-              │ runtime ready
-   ┌──────► [running] ◄──────────┐
-   │          │   │ ask_user     │ user/parent message
-   │          │   └──► [waiting_for_input]
-   │          │ task_complete (outputs valid)
-   │      [completed] ──message──► [queued] (resume, same workspace if retained)
-   │          │
-   └─ worker heartbeat lost ──► [disconnected] ──re-attach/retry──► [running] | [failed]</pre>
-<h4>Key rules</h4>
-<ul>
-<li>State changes use optimistic concurrency (<code>version</code> column) to avoid races.</li>
-<li><b>Transactional outbox</b>: each state change writes an <code>outbox</code> row in the same transaction; a relay publishes it to Kafka (<code>job.dispatch</code>, <code>job.status</code>).</li>
-<li><b>Structured outputs validation</b>: on <code>complete</code>, outputs (or the JSON file named by <code>outputs_file</code>) are validated against <code>output_parameters</code>. A missing required key or wrong type gets <code>422</code> back, the agent must retry, and the job stays <i>running</i>.</li>
-<li>Files: up to 20 files, 10 MiB each, 25 MiB total. Stored in the object store and copied into the workspace root at provisioning.</li>
-<li>Summary detail is generated at completion (agent summary + final output) so parents read cheap, small context.</li>
-</ul>
+<section id="roadmap">
+  <span class="badge">Delivery</span>
+  <h2>10. Delivery plan</h2>
+  <ol>
+    <li><b>Foundation:</b> SSO, gateway, job store, orchestrator, and realtime streaming.</li>
+    <li><b>Read-only agents:</b> research and summarization tools only (low risk).</li>
+    <li><b>Policy &amp; approvals:</b> risk tiers, approval UI, budgets, and audit.</li>
+    <li><b>Write tools:</b> GitHub and Jira actions behind approvals; event triggers.</li>
+    <li><b>Desktop Agent:</b> pilot with consenting users; red-team computer use.</li>
+    <li><b>Scale &amp; evaluate:</b> agent benchmarks, cost controls, and SLOs.</li>
+  </ol>
+  <div class="callout warn">Highest risks to prove early: unsafe autonomous actions, credential scoping, prompt injection through tool outputs, and runaway cost.</div>
+</section>
+</main>
 </div>
 
-<!-- B5 -->
-<div class="comp" id="b5"><h3>B5. Orchestrator Service</h3>
-<span class="tag">Long-lived agent</span><span class="tag">Event-driven</span>
-<h4>Concept</h4>
-<p>An orchestrator is a special job (mode <code>orchestrator</code>) with a persistent conversation. It does not edit code. It has tools: <code>agent(create|list|poll|get|kill|message|list_models)</code>, <code>ask_user</code>, catalog tools, light local tools, <code>update_document</code>, <code>update_tasks</code>.</p>
-<h4>Turn model</h4>
-<ol>
-<li>A turn starts on a <b>user message</b> or a <b>system notification</b>.</li>
-<li>The runtime runs the LLM/tool loop until the model produces a turn with no tool calls, calls <code>ask_user</code>, or calls <code>task_complete</code>.</li>
-<li>Between turns the orchestrator holds no compute; its conversation is persisted.</li>
-</ol>
-<h4>Wake-up mechanism</h4>
-<pre>child job.status(completed|failed) ─┐
-child job.question                  ├─► Notification Service
-background command finished         ┘        │ lookup parent_job_id
-                                             ▼
-                     enqueue "[System]: Delegated job X has finished / is asking …"
-                     into parent conversation  ──► schedule parent turn (debounced 2s,
-                                                    coalesces several child events)</pre>
-<h4>Rules enforced</h4>
-<ul>
-<li>Polling in a loop is discouraged: the runtime rate-limits <code>poll</code> calls (e.g. at most 1 per 60s per job).</li>
-<li>Child jobs inherit <code>project_id</code>, user identity and attribution from the parent.</li>
-<li>Maximum fan-out per orchestrator (e.g. 10 concurrent children) and depth (e.g. 2) to stop runaway delegation.</li>
-</ul>
+<!-- ===================== LIVE DEMO ===================== -->
+<div id="demoApp" class="dm-app">
+  <div class="dm-panel">
+    <span class="badge lld">Live demo</span>
+    <h2 style="margin:4px 0">Autonomous agent job, step by step</h2>
+    <p class="lead" style="margin:0">Pick a scenario or enter a goal, then click <b>Run</b>. Click any pipeline step to see its inputs and outputs.
+      This is a browser-only simulation with mock users, tools, and a scripted planner. No data leaves the page.</p>
+  </div>
+  <div class="dm-grid">
+    <div class="dm-col">
+      <div class="dm-panel">
+        <h3>1. Job request</h3>
+        <div class="dm-field"><label for="dmUser">Caller</label><select id="dmUser"></select><div id="dmUserCard" class="small" style="margin-top:6px"></div></div>
+        <div class="dm-field"><label for="dmGoal">Goal</label><textarea id="dmGoal"></textarea></div>
+        <div class="dm-field"><label for="dmBudget">Cost budget</label>
+          <select id="dmBudget"><option value="2">$2.00</option><option value="0.5">$0.50</option><option value="0.1">$0.10 (tight)</option></select></div>
+        <div class="dm-field"><label for="dmSpeed">Playback</label>
+          <select id="dmSpeed"><option value="800">Slow</option><option value="400" selected>Normal</option><option value="90">Fast</option><option value="step">Step-by-step</option></select></div>
+        <label class="dm-check"><input type="checkbox" id="dmApprove" checked> Approver approves high-risk tasks</label>
+        <label class="dm-check"><input type="checkbox" id="dmDesktop" checked> Desktop Agent online</label>
+        <label class="dm-check"><input type="checkbox" id="dmSig" checked> Webhook signature valid</label>
+        <div class="dm-btns">
+          <button class="dm-btn" id="dmRun" type="button">&#9654; Run</button>
+          <button class="dm-btn sec" id="dmNext" type="button" disabled>Next step</button>
+          <button class="dm-btn sec" id="dmReset" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="dm-panel"><h3>2. Guided scenarios</h3><div class="dm-scen" id="dmScen"></div></div>
+    </div>
+    <div class="dm-col">
+      <div class="dm-panel"><h3>Pipeline</h3><div class="dm-steps" id="dmSteps"></div></div>
+      <div class="dm-two">
+        <div class="dm-panel dm-detail"><h3 id="dmDetailTitle">Step details</h3><div id="dmDetail" class="small">Run a job, then click any step.</div></div>
+        <div class="dm-panel"><h3>Realtime channel (WebSocket events)</h3><div class="dm-events" id="dmEvents">waiting for subscription...</div></div>
+      </div>
+      <div class="dm-two">
+        <div class="dm-panel"><h3>Plan &amp; tasks</h3><div id="dmTasks" class="small">No plan yet.</div></div>
+        <div class="dm-panel"><h3>Job result</h3><div id="dmResult" class="small">No result yet.</div></div>
+      </div>
+      <div class="dm-panel dm-trace"><h3>Distributed trace (simulated)</h3><div id="dmTrace" class="small">No trace yet.</div></div>
+    </div>
+  </div>
 </div>
 
-<!-- B6 -->
-<div class="comp" id="b6"><h3>B6. Trigger Service</h3>
-<span class="tag">Scheduler</span><span class="tag">Webhooks</span>
-<h4>Trigger types</h4>
-<table><tr><th>Type</th><th>Config</th><th>Mechanism</th></tr>
-<tr><td>cron</td><td>5-field expression (UTC)</td><td>Leader-elected scheduler (Redis lock / k8s lease) scans <code>next_run_at &lt;= now()</code> every 15s; computes the next run; creates a job</td></tr>
-<tr><td>github_event</td><td><code>issues:opened|edited, pull_request:opened, push</code>…</td><td>Webhook receiver verifies HMAC → normalizes → matches on (repo ∈ primary ∪ additional repos) ∧ event ∧ action filter</td></tr>
-<tr><td>webhook</td><td>Auto-generated <code>webhookId</code> + secret</td><td><code>POST /v1/webhooks/custom/{webhookId}</code> with <code>X-Agent-Token</code>; JSON body exposed as <code>webhook.*</code></td></tr>
-</table>
-<h4>Template rendering</h4>
-<p>Mustache-style templates (<code>{{event.pull_request.number}}</code>, <code>{{webhook.ticket}}</code>) are rendered in a logic-less sandbox. Values are HTML/escape-safe, and the payload is capped at 256 KB. With a <code>playbook_id</code>, the playbook's template and parameters take precedence.</p>
-<h4>API</h4>
-<p><code>GET/POST /v1/triggers</code>, <code>PATCH/DELETE /v1/triggers/{id}</code>, <code>POST /v1/triggers/{id}/toggle</code>, <code>POST /v1/triggers/{id}/run</code>.</p>
-<h4>Reliability</h4>
-<ul><li>Delivery-ID deduplication (GitHub <code>X-GitHub-Delivery</code>) kept for 24h.</li>
-<li>Missed cron runs (during downtime) run once at most, then the schedule moves forward.</li>
-<li>Every run is recorded in <code>trigger_runs</code> (status, job_id, error).</li></ul>
-</div>
+<footer class="footer">Reference architecture and simulation for planning and presentation. Layers 3&ndash;7 are assumed because the source document was incomplete.</footer>
+<div class="pctl"><button type="button" id="pPrev">&larr;</button><span id="pCount">1 / 1</span><button type="button" id="pNext">&rarr;</button><button type="button" id="pExit">Exit</button></div>
+<noscript><p style="text-align:center;color:#9b2323">JavaScript is required for diagrams and the demo.</p></noscript>
 
-<!-- B7 -->
-<div class="comp" id="b7"><h3>B7. Catalog Service</h3>
-<span class="tag">Playbooks</span><span class="tag">Agents</span><span class="tag">Tools</span><span class="tag">Skills</span>
-<table>
-<tr><th>Asset</th><th>Key fields</th><th>Runtime use</th></tr>
-<tr><td>Playbook</td><td>title, prompt_template, parameters[{key,type: String|Text|FilePath|Boolean|CodeSnippet|Choice|MultiChoice, options, default, isRequired}], default_mode, tags, visibility</td><td><code>execute</code> validates parameters → renders template → creates job</td></tr>
-<tr><td>Agent Definition</td><td>name, system_prompt, model, mode, tool_ids[], input_parameters[], output_parameters[], requires_repo</td><td><code>execute</code> creates a job with the custom system prompt, the extra tools attached, and the output schema enforced</td></tr>
-<tr><td>Tool (cmd)</td><td>command_template, script_content + script_file_name, inputs_schema, timeout_seconds (default 30)</td><td>Runtime writes the script into the workspace, fills in <code>{{inputs}}</code> (shell-escaped), runs it</td></tr>
-<tr><td>Tool (MCP)</td><td>mcp_server_url, api_key (stored in Vault)</td><td>Runtime acts as MCP client; discovers tool list; proxies calls</td></tr>
-<tr><td>Skill</td><td>name, SKILL.md + supporting files, tags</td><td><code>search</code> → <code>load</code> into job; <code>get/run</code> injects instructions into context</td></tr>
-</table>
-<h4>Design points</h4>
-<ul>
-<li>Every asset is versioned (<code>asset_versions</code> table); jobs record the version they used, so runs can be reproduced.</li>
-<li>Search: PostgreSQL full-text (tsvector over name/description/tags) plus sort options (<code>name, updatedAt, runCount</code>).</li>
-<li><code>run_count</code> is incremented asynchronously from <code>job.completed</code> events.</li>
-</ul>
-</div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
-<!-- B8 -->
-<div class="comp" id="b8"><h3>B8. Project Service</h3>
-<ul>
-<li>Fields: name, description, home <code>space_id</code>, <code>team_ids[]</code>, <code>access_space_ids[]</code>, <code>user_ids[]</code>, <code>visibility (private|global)</code>.</li>
-<li><b>Env vars</b>: <code>PUT /v1/projects/{id}/env</code> (merge), <code>DELETE</code> keys. Keys must match <code>[A-Za-z_][A-Za-z0-9_]*</code>. Values are encrypted in Vault (<code>kv/projects/{id}</code>). <code>list_env</code> returns keys only.</li>
-<li>When a job is provisioned, the Dispatcher fetches env values through a short-lived Vault token scoped to that project and injects them as process env vars. They are never written to logs.</li>
-<li>Only the project owner or admin can change env vars or sharing.</li>
-</ul>
-</div>
+/* ============ 1. DIAGRAM RENDERER ============ */
+var NS='http://www.w3.org/2000/svg',COL={blue:'#e6f4fb',green:'#e2f5ef',purple:'#eee8ff',gold:'#fff3d7',red:'#ffeded',grey:'#f3f5f8'};
+var PX=270,BW=200,PY=125,BH=84,OX=30,OY=60,uid=0;
+function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+function box(c,r,cs){return{x:OX+c*PX,y:OY+r*PY,w:BW+((cs||1)-1)*PX,h:BH};}
+function marker(svg){var id='ar'+(uid++),d=el('defs',{}),m=el('marker',{id:id,markerWidth:10,markerHeight:8,refX:10,refY:4,orient:'auto',markerUnits:'userSpaceOnUse'});
+  m.appendChild(el('path',{d:'M0,0 L10,4 L0,8 z',fill:'#55758d'}));d.appendChild(m);svg.appendChild(d);return id;}
+function route(a,b){var ay=a.y+a.h/2,by=b.y+b.h/2,ax=a.x+a.w/2,bx=b.x+b.w/2;
+  var hO=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),vO=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+  if(hO>20){var x=(Math.max(a.x,b.x)+Math.min(a.x+a.w,b.x+b.w))/2,dn=by>ay,y1=dn?a.y+a.h:a.y,y2=dn?b.y:b.y+b.h;return{d:'M'+x+' '+y1+' V'+y2,lx:x+7,ly:(y1+y2)/2+4,an:'start'};}
+  var rt=bx>ax,x1=rt?a.x+a.w:a.x,x2=rt?b.x:b.x+b.w;
+  if(vO>20){var y=(Math.max(a.y,b.y)+Math.min(a.y+a.h,b.y+b.h))/2;return{d:'M'+x1+' '+y+' H'+x2,lx:(x1+x2)/2,ly:y-7,an:'middle'};}
+  var mx=(x1+x2)/2;return{d:'M'+x1+' '+ay+' H'+mx+' V'+by+' H'+x2,lx:mx,ly:(ay+by)/2+4,an:'middle'};}
+function drawGraph(host,s){var rows=1;s.nodes.forEach(function(n){rows=Math.max(rows,n[2]+1);});
+  var H=OY+(rows-1)*PY+BH+30,svg=el('svg',{viewBox:'0 0 1100 '+H,role:'img','aria-label':s.title}),mid=marker(svg),pos={},edges=el('g',{});svg.appendChild(edges);
+  (s.groups||[]).forEach(function(g){var b=box(g.c,g.r,g.cs),h=(g.rs-1)*PY+BH;
+    svg.insertBefore(el('rect',{x:b.x-14,y:b.y-30,width:b.w+28,height:h+42,rx:12,fill:'#f7fafc',stroke:'#b9cad6','stroke-dasharray':'5 4'}),edges);
+    svg.appendChild(el('text',{x:b.x-4,y:b.y-12,'class':'g-title'},g.t));});
+  s.nodes.forEach(function(n){var b=box(n[1],n[2],n[6]);pos[n[0]]=b;
+    svg.appendChild(el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:10,fill:COL[n[5]]||COL.grey,stroke:'#a9bdcc','stroke-width':1.5}));
+    var lines=n[4]?n[4].split('|'):[],ty=b.y+(lines.length?30:b.h/2+5);
+    svg.appendChild(el('text',{x:b.x+b.w/2,y:ty,'text-anchor':'middle','class':'n-title'},n[3]));
+    lines.forEach(function(ln,i){svg.appendChild(el('text',{x:b.x+b.w/2,y:ty+20+i*16,'text-anchor':'middle','class':'n-sub'},ln));});});
+  s.edges.forEach(function(e){if(!pos[e[0]]||!pos[e[1]])return;var r=route(pos[e[0]],pos[e[1]]);
+    var p=el('path',{d:r.d,fill:'none',stroke:'#55758d','stroke-width':1.8,'marker-end':'url(#'+mid+')'});if(e[3])p.setAttribute('stroke-dasharray','6 5');edges.appendChild(p);
+    if(e[2])svg.appendChild(el('text',{x:r.lx,y:r.ly,'text-anchor':r.an,'class':'e-label'},e[2]));});
+  host.appendChild(svg);}
+function drawSeq(host,s){var n=s.actors.length,W=1100,gap=(W-140)/(n-1),top=20,y0=100,st=36;function X(i){return 70+i*gap;}
+  var H=y0+s.msgs.length*st+70,svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':s.title}),mid=marker(svg);
+  s.actors.forEach(function(a,i){svg.appendChild(el('line',{x1:X(i),y1:top+44,x2:X(i),y2:H-60,stroke:'#b4c4d0','stroke-dasharray':'5 5'}));
+    svg.appendChild(el('rect',{x:X(i)-66,y:top,width:132,height:44,rx:9,fill:COL[a[1]],stroke:'#a9bdcc'}));
+    svg.appendChild(el('text',{x:X(i),y:top+27,'text-anchor':'middle','class':'n-title'},a[0]));});
+  s.msgs.forEach(function(m,j){var y=y0+j*st,x1=X(m[0]),x2=X(m[1]),dir=x2>x1?1:-1;
+    var l=el('line',{x1:x1,y1:y,x2:x2-dir*2,y2:y,stroke:'#55758d','stroke-width':1.8,'marker-end':'url(#'+mid+')'});if(m[3])l.setAttribute('stroke-dasharray','6 5');svg.appendChild(l);
+    svg.appendChild(el('text',{x:(x1+x2)/2,y:y-7,'text-anchor':'middle','class':'e-label'},(j+1)+'. '+m[2]));});
+  var ny=H-52;svg.appendChild(el('rect',{x:230,y:ny,width:640,height:38,rx:8,fill:'#fff8e9',stroke:'#d7bd82'}));
+  svg.appendChild(el('text',{x:550,y:ny+24,'text-anchor':'middle','class':'n-sub'},s.note));host.appendChild(svg);}
 
-<!-- B9 -->
-<div class="comp" id="b9"><h3>B9. Dispatcher &amp; Worker Manager</h3>
-<span class="tag">Kubernetes</span><span class="tag">VM pool</span>
-<h4>Worker selection</h4>
-<pre>worker_type =
-  harness in {external_a, external_b}   → ExternalHarnessAdapter
-  mode == computer_use &amp;&amp; target=local  → user's Desktop Agent (worker_id, must have computer_use_local=true)
-  mode == computer_use                  → VM pool (vm_cpu default 2, vm_memory_gib default 4, capped)
-  repo/platform requires Windows        → windows_container pool
-  else                                  → linux_container pool</pre>
-<h4>Provisioning steps</h4>
-<ol>
-<li>Consume <code>job.dispatch</code> (consumer group; at-least-once delivery; the job row is locked with <code>SELECT … FOR UPDATE SKIP LOCKED</code>).</li>
-<li>Take a warm sandbox from the pre-warmed pool (target: under 5s), or create a new pod/VM.</li>
-<li>Mount an ephemeral workspace volume; clone the repo (shallow) using the user's forge token; check out the branch (fail fast if missing).</li>
-<li>Copy any attached files into the workspace root; inject env vars; write runtime config (job id, model, tools, mode prompt).</li>
-<li>Start the Agent Runtime; it registers through gRPC <code>WorkerHello</code>; the job moves to <i>running</i>.</li>
-</ol>
-<h4>Lifecycle</h4>
-<ul>
-<li>Heartbeat every 10s; 3 missed heartbeats mark the job <i>disconnected</i>; it is then re-attached or retried (at most 2 times).</li>
-<li>Workspaces are kept for N hours after completion so follow-up messages resume in the same workspace, then garbage-collected (with an optional snapshot to the object store).</li>
-<li>Sandbox hardening: non-root user, seccomp, no privileged mode, CPU/memory limits, egress allow-list (forge, LLM gateway, package mirrors, approved hosts).</li>
-<li>Local Desktop Agents connect <b>outbound</b> over WebSocket (no inbound ports) and get jobs pushed over that connection.</li>
-</ul>
-</div>
+/* Node: [id,col,row,title,'sub|sub2',color,colspan]  Edge: [from,to,label,dashed] */
+var D={
+ hld:{title:'HLD',groups:[{c:0,r:0,cs:4,rs:1,t:'1 CLIENTS & ENTRY POINTS + 2 EDGE'},{c:0,r:1,cs:4,rs:2,t:'3 CONTROL PLANE + 4 EXECUTION PLANE (ASSUMED)'},{c:0,r:3,cs:4,rs:1,t:'5 TOOLS/MODELS - 6 DATA - 7 PLATFORM (ASSUMED)'}],
+  nodes:[['ui',0,0,'Web UI / CLI / IDE','Chat - job view - docs','blue'],['ev',1,0,'Event sources','GitHub - webhooks - cron','gold'],
+   ['gw',2,0,'API Gateway + SSO','/v1/* - authN/Z - limits','gold'],['rt',3,0,'Realtime channel','WebSocket / SSE','gold'],
+   ['orch',2,1,'Job orchestrator','State machine - budgets','green'],['plan',1,1,'Planner','Goal to task DAG','green'],
+   ['pol',3,1,'Policy & approvals','Risk tiers - HITL','red'],['disp',2,2,'Dispatcher','cloud | desktop','green'],
+   ['sbx',1,2,'Sandbox workers','Agent loop - tools','green'],['desk',3,2,'Desktop Agent','User PC - computer use','blue'],
+   ['tools',0,3,'Tools & connectors','MCP - GitHub - Jira','purple'],['llm',1,3,'Model gateway','Approved LLMs','purple'],
+   ['data',2,3,'Job store & docs','Postgres - blob - memory','blue'],['obs',3,3,'Observability & audit','OTel - SIEM','grey']],
+  edges:[['ui','gw','REST'],['ev','gw','signed hook'],['gw','orch','create job'],['orch','rt','events',1],['orch','plan','plan'],
+   ['orch','pol','check'],['orch','disp','tasks'],['disp','sbx','cloud'],['disp','desk','desktop'],['sbx','tools','call'],['plan','llm','reason',1],['orch','data','persist']]},
+ seq:{title:'Job lifecycle',note:'High-risk task: job pauses at awaiting_approval until a human approves or rejects.',
+  actors:[['Web UI','blue'],['Gateway','gold'],['Orchestrator','green'],['Planner','green'],['Policy','red'],['Worker','green'],['Realtime','gold']],
+  msgs:[[0,1,'POST /v1/jobs + token'],[1,2,'create job'],[2,0,'202 job_id',1],[0,6,'subscribe(job_id)'],[2,3,'plan goal'],[3,2,'task DAG',1],
+   [2,4,'classify each task'],[4,2,'allow / needs approval / deny',1],[2,6,'awaiting_approval',1],[0,2,'POST /v1/approvals'],
+   [2,5,'dispatch task + scoped creds'],[5,2,'output / artifact',1],[2,6,'task.completed',1],[2,6,'job.succeeded + summary',1]]},
+ webui:{title:'Web UI',groups:[{c:1,r:0,cs:2,rs:3,t:'SPA (REACT + TYPESCRIPT)'}],
+  nodes:[['u',0,0,'User','Browser','gold'],['cli',0,2,'CLI / IDE plug-in','PAT or device-code login','gold'],
+   ['chat',1,0,'Chat & goal composer','templates - attachments','blue'],['job',1,1,'Job view','live plan - task timeline','blue'],
+   ['doc',1,2,'Document panel','artifacts - previews','blue'],['auth',2,0,'Auth module','OIDC + PKCE','green'],
+   ['ws',2,1,'Realtime client','reconnect - resume from seq','green'],['appr',2,2,'Approval inbox','approve / reject','green'],
+   ['gw',3,0,'API Gateway','/v1/*','gold'],['rt',3,1,'Realtime channel','WS / SSE','gold'],['blob',3,2,'Docs API','signed URLs','grey']],
+  edges:[['u','chat','goal'],['chat','auth','token'],['auth','gw','REST'],['job','ws','events'],['ws','rt','subscribe'],['appr','gw','decision',1],['doc','blob','fetch'],['cli','doc','',1],['chat','job','job_id']]},
+ desktop:{title:'Desktop Agent',groups:[{c:1,r:0,cs:2,rs:3,t:'USER WINDOWS PC'}],
+  nodes:[['bridge',0,1,'Desktop bridge','cloud side - mTLS','green'],['conn',1,0,'Connector service','outbound WSS only','blue'],
+   ['consent',1,1,'Consent & session UI','tray icon - STOP button','red'],['exec',1,2,'Action executor','UI Automation - keyboard/mouse','blue'],
+   ['scr',2,0,'Screen capture','redaction of sensitive windows','blue'],['sandbox',2,1,'Local policy','app allowlist - no admin','red'],
+   ['log',2,2,'Local action log','signed - uploaded','grey'],['idp',3,0,'Device pairing','user-bound device cert','grey'],['audit',3,2,'Audit service','immutable','grey']],
+  edges:[['bridge','conn','tasks'],['conn','consent','request'],['consent','exec','approved'],['exec','scr','observe'],['exec','sandbox','check'],['exec','log','record'],['conn','idp','pair',1],['log','audit','upload',1]]},
+ events:{title:'Event sources',
+  nodes:[['gh',0,0,'GitHub webhooks','PR, issue, push','gold'],['cw',0,1,'Custom webhooks','partner systems','gold'],['cron',0,2,'Cron scheduler','recurring jobs','gold'],
+   ['recv',1,1,'Webhook receiver','/v1/hooks/{source}','gold'],['sig',2,0,'Signature check','HMAC - timestamp','red'],
+   ['dedup',2,1,'Idempotency','delivery-id dedupe','blue'],['map',2,2,'Trigger mapper','event to job template','green'],
+   ['sp',3,0,'Service principal','space-scoped identity','grey'],['orch',3,1,'Job orchestrator','create job','green'],['dlq',3,2,'Dead-letter','rejected events','red']],
+  edges:[['gh','recv','POST'],['cw','recv','POST'],['cron','map','tick'],['recv','sig','verify'],['sig','dedup','valid'],['dedup','map','new'],['map','orch','job'],['sig','sp','identity',1],['dedup','dlq','invalid',1]]},
+ sso:{title:'SSO',
+  nodes:[['idp',0,1,'Corporate IdP','OIDC - MFA','grey'],['scim',0,2,'SCIM provisioning','users - groups','grey'],
+   ['tok',1,0,'Token service','access + refresh','green'],['dir',1,1,'Directory','users - teams','blue'],['space',1,2,'Spaces','workspace isolation','blue'],
+   ['rbac',2,0,'Role model','owner - operator - viewer','red'],['pdp',2,1,'AuthZ check','role x space x action','red'],
+   ['pat',2,2,'PATs / device code','CLI access, scoped','green'],['gw',3,1,'API Gateway','claims','gold']],
+  edges:[['idp','tok','OIDC'],['scim','dir','sync'],['dir','space','member'],['tok','rbac','roles'],['rbac','pdp',''],['space','pdp','scope'],['pdp','gw','decision'],['pat','gw','',1]]},
+ gateway:{title:'API Gateway',
+  nodes:[['c',0,0,'Clients','UI - CLI - hooks','gold'],['waf',1,0,'WAF + TLS','OWASP - size caps','gold'],['jwt',1,1,'AuthN','JWT / PAT / HMAC','red'],
+   ['rl',1,2,'Rate limiter','per user / space / hook','red'],['route',2,0,'Router','/v1/jobs - approvals - hooks','gold'],
+   ['val',2,1,'Schema validation','OpenAPI','green'],['idem',2,2,'Idempotency keys','safe retries','green'],
+   ['orch',3,0,'Orchestrator API','private','green'],['log',3,2,'Access logs','metadata only','grey']],
+  edges:[['c','waf','HTTPS'],['waf','jwt','auth'],['jwt','rl','check'],['waf','route',''],['route','val','validate'],['val','idem',''],['route','orch','forward'],['rl','log','',1]]},
+ realtime:{title:'Realtime',
+  nodes:[['orch',0,1,'Orchestrator','emits events','green'],['bus',1,1,'Event bus','topic per job','purple'],['store',1,2,'Event log','ordered seq - replay','blue'],
+   ['hub',2,0,'Realtime hub','WebSocket / SSE','gold'],['authz',2,1,'Subscription authZ','can user see job?','red'],
+   ['fan',2,2,'Fan-out','backpressure','gold'],['ui',3,0,'Web UI','live view','blue'],['cli',3,2,'CLI / IDE','follow logs','blue']],
+  edges:[['orch','bus','publish'],['bus','store','append'],['bus','hub','push'],['hub','authz','check'],['hub','ui','events'],['fan','cli','stream'],['store','fan','resume from seq',1]]},
+ orch:{title:'Orchestrator',groups:[{c:0,r:0,cs:3,rs:3,t:'CONTROL PLANE - DURABLE WORKFLOWS (ASSUMED)'}],
+  nodes:[['api',0,0,'Job API','create - cancel - get','green'],['sm',0,1,'Job state machine','queued to succeeded','green'],
+   ['bud',0,2,'Budget guard','steps - time - cost','red'],['plan',1,0,'Planner','goal to DAG','green'],
+   ['replan',1,1,'Re-planner','on failure / new info','green'],['ctx',1,2,'Context builder','memory - docs','green'],
+   ['sched',2,0,'Scheduler','DAG ready tasks','green'],['retry',2,1,'Retry & compensation','backoff - idempotent','green'],
+   ['disp',2,2,'Dispatcher','cloud or desktop','green'],['llm',3,0,'Model gateway','plan/reason','purple'],
+   ['pol',3,1,'Policy engine','per task','red'],['q',3,2,'Task queues','per target','purple']],
+  edges:[['api','sm','start'],['sm','plan','plan'],['plan','llm','LLM'],['plan','sched','DAG'],['sched','pol','check'],['replan','plan','',1],['ctx','plan','context',1],['sched','disp','ready'],['disp','q','enqueue'],['sm','bud','meter'],['retry','sched','retry',1]]},
+ policy:{title:'Policy',
+  nodes:[['task',0,1,'Proposed task','tool + args','green'],['cls',1,0,'Risk classifier','tool tier + arg rules','red'],
+   ['pdp',1,1,'Policy decision point','OPA / Cedar','red'],['scope',1,2,'Scope check','space - role - target','red'],
+   ['allow',2,0,'Allow','low / medium','green'],['appr',2,1,'Approval workflow','high risk - timeout','gold'],
+   ['deny',2,2,'Deny','forbidden actions','red'],['rules',3,0,'Policy repo','rules as code + tests','grey'],
+   ['inbox',3,1,'Approver inbox','UI - Teams - email','blue'],['audit',3,2,'Audit log','decision + rule id','grey']],
+  edges:[['task','pdp','evaluate'],['pdp','cls','classify'],['pdp','scope','check'],['pdp','allow',''],['pdp','appr','needs human'],['pdp','deny',''],['cls','rules','load',1],['appr','inbox','notify'],['deny','audit','record',1]]},
+ exec:{title:'Execution plane',groups:[{c:1,r:0,cs:2,rs:3,t:'ISOLATED SANDBOX (ASSUMED)'}],
+  nodes:[['q',0,0,'Task queue','cloud tasks','purple'],['dq',0,2,'Desktop queue','per device','purple'],
+   ['loop',1,0,'Agent runtime','reason - act - observe','green'],['sbx',1,1,'Ephemeral sandbox','microVM - no persistence','green'],
+   ['egress',1,2,'Egress proxy','domain allowlist','red'],['tool',2,0,'Tool client','typed calls','green'],
+   ['cred',2,1,'Credential injector','task-scoped token','red'],['out',2,2,'Output sanitizer','untrusted content tags','red'],
+   ['tools',3,0,'Tool registry','MCP servers','purple'],['bridge',3,2,'Desktop bridge','see 5.2','blue']],
+  edges:[['q','loop','pull'],['loop','tool','call'],['tool','tools','invoke'],['loop','sbx','run code'],['sbx','egress','net'],['cred','tool','token',1],['tool','out','result'],['dq','bridge','route']]},
+ tools:{title:'Tools and models',
+  nodes:[['reg',0,1,'Tool registry','schema - risk tier - scopes','purple'],['gh',1,0,'GitHub connector','PR - issues','purple'],
+   ['jira',1,1,'Jira / email','tickets - mail','purple'],['web',1,2,'Web & code tools','search - fetch - run','purple'],
+   ['sec',2,0,'Secrets broker','short-lived tokens','red'],['mg',2,1,'Model gateway','routing - quotas','purple'],
+   ['meter',2,2,'Usage metering','tokens - cost per job','grey'],['vault',3,0,'Key vault','root secrets','grey'],
+   ['llm',3,1,'Approved LLMs','primary + fallback','purple']],
+  edges:[['reg','gh',''],['reg','jira',''],['reg','web',''],['gh','sec','token'],['sec','vault','',1],['mg','llm','route'],['mg','meter','usage',1]]},
+ memory:{title:'Memory and data',
+  nodes:[['orch',0,1,'Orchestrator','read / write','green'],['jobs',1,0,'Job store','PostgreSQL','blue'],['ev',1,1,'Event log','append-only','blue'],
+   ['blob',1,2,'Artifacts','object storage','blue'],['mem',2,0,'Agent memory','vector - per space','purple'],
+   ['ret',2,1,'Retention','TTL - legal hold','red'],['scan',2,2,'Artifact scanner','malware - DLP','red'],['iso',3,1,'Space isolation','row-level security','red']],
+  edges:[['orch','jobs','state'],['orch','ev','events'],['orch','blob','artifacts'],['jobs','mem','',1],['ev','ret','purge',1],['blob','scan','scan'],['mem','iso','enforce',1]]},
+ platform:{title:'Platform',
+  nodes:[['svc',0,0,'All services','OTel SDK','green'],['agents',0,1,'Agent steps','tool + LLM spans','green'],['ci',0,2,'CI/CD','pipelines','grey'],
+   ['col',1,0,'OTel collector','scrub secrets','blue'],['eval',1,1,'Agent evaluation','task success - safety','purple'],
+   ['iac',1,2,'Infrastructure as code','Terraform','grey'],['mon',2,0,'Monitoring','latency - cost - failures','blue'],
+   ['siem',2,1,'SIEM','audit - anomalies','red'],['env',2,2,'Environments','dev - test - prod','grey'],
+   ['alert',3,0,'Alerts','runaway cost - loops','red'],['kill',3,1,'Global kill switch','pause all agents','red']],
+  edges:[['svc','col','traces'],['agents','col','spans'],['col','mon','export'],['mon','alert','rules'],['mon','siem','',1],['siem','kill','trigger',1],['ci','eval','gate'],['ci','iac','apply'],['iac','env','deploy']]},
+ deploy:{title:'Deployment',groups:[{c:1,r:0,cs:1,rs:3,t:'CONTROL PLANE VNET'},{c:2,r:0,cs:1,rs:3,t:'ISOLATED EXEC NETWORK'},{c:3,r:0,cs:1,rs:3,t:'DATA & SHARED'}],
+  nodes:[['users',0,0,'Users / CLI','internet / corp','gold'],['hooks',0,1,'Webhook senders','GitHub etc.','gold'],['pc',0,2,'User PCs','Desktop Agent','blue'],
+   ['gw',1,0,'API Gateway + WAF','public edge','gold'],['orch',1,1,'Orchestrator','Temporal workers','green'],['rt',1,2,'Realtime hub','WS / SSE','gold'],
+   ['sbx',2,0,'Sandbox pool','microVMs','green'],['br',2,1,'Desktop bridge','outbound tunnels','blue'],['eg',2,2,'Egress proxy','allowlist','red'],
+   ['db',3,0,'PostgreSQL / Blob','jobs - docs','blue'],['kv',3,1,'Key vault','secrets','grey'],['mon',3,2,'Monitoring / SIEM','telemetry','grey']],
+  edges:[['users','gw','HTTPS'],['hooks','gw','signed'],['pc','br','outbound WSS'],['gw','orch','private'],['orch','sbx','tasks'],['orch','db','state'],['sbx','eg','egress']]}
+};
 
-<!-- B10 -->
-<div class="comp" id="b10"><h3>B10. Agent Runtime</h3>
-<span class="tag">Agent loop</span><span class="tag">Python/.NET</span>
-<h4>Internal modules</h4>
-<table>
-<tr><th>Module</th><th>Responsibility</th></tr>
-<tr><td>Prompt Builder</td><td>Puts together the system prompt (mode prompt + agent definition + attribution + env info + repo structure), tool schemas, loaded skills, conversation</td></tr>
-<tr><td>Context Manager</td><td>Token budgeting; trims tool results that are too large; summarizes older turns once over ~70% of the context window; pins key messages</td></tr>
-<tr><td>LLM Client</td><td>Calls the LLM Gateway with streaming; parses tool calls (supports parallel tool calls)</td></tr>
-<tr><td>Tool Router</td><td>Validates arguments against the JSON schema; sends calls to the Tool Executor; runs independent calls in parallel</td></tr>
-<tr><td>Plan/Task Tracker</td><td>Keeps the live plan and task list (<code>update_tasks</code>); emits events</td></tr>
-<tr><td>Completion Guard</td><td>Blocks <code>task_complete</code> until required outputs are present; enforces "every turn must have a tool call" for autonomous modes</td></tr>
-<tr><td>Event Emitter</td><td>Streams step events to the Job Service over gRPC (batched every 250 ms)</td></tr>
-</table>
-<h4>Loop (pseudo-code)</h4>
-<pre>ctx = PromptBuilder.build(job)
-while True:
-    resp = LLM.chat(ctx.messages, tools=ctx.tools, model=job.model)
-    emit(step.message, resp.text)
-    if not resp.tool_calls:
-        if job.mode == 'orchestrator': end_turn(); break      # wait for wake-up
-        ctx.add_system("Keep going: call a tool or task_complete"); continue
-    results = parallel_map(ToolRouter.execute, resp.tool_calls)
-    for r in results:
-        ctx.add_tool_result(ContextManager.truncate(r))
-        if r.tool == 'ask_user':      set_status(waiting_for_input); suspend_until_reply()
-        if r.tool == 'task_complete': 
-            if CompletionGuard.ok(r): finalize(r); return
-            ctx.add_tool_error("missing required outputs: ...")
-    ContextManager.compact_if_needed(ctx)
-    if budget_exceeded(job): fail("step/token budget exceeded")</pre>
-<h4>Limits (configurable)</h4>
-<p>Max steps per job (e.g. 300), max tokens per job, wall-clock timeout (e.g. 4h), max tool-output size passed back to the model (e.g. 30 KB, with the rest saved to a file).</p>
-</div>
+/* ============ 2. LLD SECTIONS ============ */
+var LLD=[
+ ['webui','5.1','Web UI & CLI / IDE plug-ins','src','t-blue','SPA for goals, live plans, approvals, and documents; CLI and IDE use the same /v1 API.',
+  ['Internals',['Goal composer with job templates','Job view: plan DAG, task timeline, logs','Document panel for artifacts','Approval inbox with diff previews']],
+  ['Interfaces',['OIDC + PKCE (UI); PAT / device code (CLI)','POST /v1/jobs, POST /v1/approvals/{id}','WS /v1/realtime subscribe(job_id)','GET /v1/documents/{id} via signed URL']],
+  ['Decisions & failures',['Reconnect and resume from last event seq','Render tool output as untrusted (sanitized)','Cancel button = kill switch','Clear status for awaiting approval']]],
+ ['desktop','5.2','Desktop Agent (local Windows worker)','src','t-blue','Performs computer use on the user\u2019s own PC, only with pairing and per-session consent.',
+  ['Internals',['Outbound-only WSS connector (no open ports)','Consent prompt, tray indicator, STOP hotkey','UI Automation executor with app allowlist','Signed local action log']],
+  ['Interfaces',['POST /v1/desktop/register (device pairing)','Task messages: click, type, read, screenshot','Heartbeat and capability report','Log upload to the audit service']],
+  ['Decisions & failures',['Offline device: task waits, then fails with clear status','Runs as the user, never as admin','Sensitive windows masked in screenshots','User can abort at any moment']]],
+ ['events','5.3','Event sources (GitHub, webhooks, cron)','src','t-gold','Turn external events and schedules into jobs, with signature checks and deduplication.',
+  ['Internals',['Webhook receiver per source','HMAC signature + timestamp check','Idempotency by delivery ID','Trigger mapper: event to job template']],
+  ['Interfaces',['POST /v1/hooks/{source}','Cron definitions per space','Runs as a space-scoped service principal','Rejected events go to a dead-letter queue']],
+  ['Decisions & failures',['Invalid signature: 401 and no job created','Replay window (e.g. 5 minutes)','Rate-limit noisy sources','Webhook jobs follow the same policy as users']]],
+ ['sso','5.4','SSO / Identity','src','t-red','OIDC with the corporate IdP; users, teams, spaces, and roles determine what each caller may do.',
+  ['Internals',['OIDC login with MFA from the IdP','SCIM provisioning of users and groups','Spaces isolate data and agents','Roles: owner, operator, approver, viewer']],
+  ['Interfaces',['Claims: sub, teams, spaces, roles','authorize(role, space, action)','Scoped PATs for CLI','Service principals for webhooks']],
+  ['Decisions & failures',['Viewer cannot create jobs (403)','Deprovisioned user: jobs cancelled','Fail closed if the IdP is unreachable','Approver must differ from requester for high risk']]],
+ ['gateway','5.5','API Gateway','src','t-gold','Single REST entry point /v1/* with authN/Z, rate limits, and webhook token checks.',
+  ['Internals',['WAF, TLS, request size caps','JWT / PAT / HMAC authentication','Per-user, per-space, per-hook rate limits','OpenAPI schema validation']],
+  ['Interfaces',['/v1/jobs, /v1/approvals, /v1/hooks, /v1/documents','Idempotency-Key header','429 with Retry-After','Metadata-only access logs']],
+  ['Decisions & failures',['POST /v1/jobs returns 202 + job_id (async)','No job logic in the gateway','Reject unknown fields','Never log goals, secrets, or tokens']]],
+ ['realtime','5.6','Realtime channel (WebSocket / SSE)','src','t-gold','Streams ordered job events to the UI, CLI, and IDE with replay on reconnect.',
+  ['Internals',['Event bus topic per job','Ordered event log with sequence numbers','Hub with fan-out and backpressure','Subscription authorization per job']],
+  ['Interfaces',['subscribe(job_id, from_seq)','Events: job.*, task.*, approval.*, log.*','SSE fallback for restrictive networks','Heartbeats']],
+  ['Decisions & failures',['The job store is the source of truth, not the stream','Missed events replayed from seq','Unauthorized subscribe rejected','Large outputs sent as references']]],
+ ['orch','5.7','Job orchestrator & planner','asm','t-green','Durable workflow per job: plan the goal into a task DAG, schedule ready tasks, and enforce budgets.',
+  ['Internals',['Job state machine on durable workflows','LLM planner: goal to typed task DAG','Re-planner on failure or new information','Budget guard: steps, minutes, cost']],
+  ['Interfaces',['plan(goal, context) returns tasks[]','dispatch(task, target)','emit(event) to the realtime bus','cancel(job_id)']],
+  ['Decisions & failures',['Every task idempotent; retries with backoff','Budget exceeded: stop and report partial result','Plan validated against the tool registry','Loop detection on repeated actions']]],
+ ['policy','5.8','Policy & approvals','asm','t-red','Every proposed task is classified and decided by policy-as-code; risky actions need a human.',
+  ['Internals',['Risk tier per tool and argument pattern','Policy decision point (OPA / Cedar)','Approval workflow with timeout','Forbidden-action deny list']],
+  ['Interfaces',['decide(task, ctx): allow | approve | deny','POST /v1/approvals/{id}','Notifications: UI, Teams, email','Audit record per decision']],
+  ['Decisions & failures',['The model never approves its own actions','Approval timeout: task rejected','Rejection: re-plan or fail gracefully','Policies changed only via reviewed PRs']]],
+ ['exec','5.9','Execution plane (agent runtime & sandboxes)','asm','t-green','Runs each task in an ephemeral, network-restricted sandbox, or routes it to the user\u2019s Desktop Agent.',
+  ['Internals',['Reason-act-observe loop per task','Ephemeral microVM per task','Egress proxy with domain allowlist','Output sanitizer tags untrusted content']],
+  ['Interfaces',['Pull from per-target task queues','Tool calls via the registry','Task-scoped credentials injected at runtime','Results stored as artifacts']],
+  ['Decisions & failures',['Sandbox destroyed after each task','Per-task timeout and CPU/memory limits','Injection in tool output cannot change scope','Crashed worker: task re-queued']]],
+ ['tools','5.10','Tools, connectors & model gateway','asm','t-purple','Typed tools with declared scopes and risk tiers; a secrets broker and model gateway control access.',
+  ['Internals',['Tool registry (e.g., MCP servers)','Connectors: GitHub, Jira, email, storage','Secrets broker issuing short-lived tokens','Model gateway with routing and quotas']],
+  ['Interfaces',['tool.invoke(name, args, token)','broker.issue(task_id, scopes, ttl)','llm.generate(alias, messages, budget)','Usage events for cost metering']],
+  ['Decisions & failures',['Tokens expire with the task','Model aliases allow safe upgrades','429: backoff, then fallback model','Connector errors surfaced to the planner']]],
+ ['memory','5.11','Memory, job store & documents','asm','t-blue','Durable job state, append-only events, artifacts, and per-space agent memory.',
+  ['Internals',['PostgreSQL for jobs, tasks, approvals','Append-only event log','Object storage for documents and artifacts','Vector memory partitioned by space']],
+  ['Interfaces',['Row-level security by space','Signed URLs for artifacts','Memory read/write via the orchestrator only','Retention and legal hold']],
+  ['Decisions & failures',['No cross-space memory retrieval','Artifacts scanned for malware and DLP','Defined retention per data type','Backups and point-in-time restore']]],
+ ['platform','5.12','Platform & observability','asm','','Traces every plan, tool call, and approval; evaluates agent quality; controls delivery.',
+  ['Internals',['OpenTelemetry spans for each agent step','Collector scrubs secrets','Agent evaluation: task success and safety','SIEM for audit and anomaly detection']],
+  ['Dashboards',['Jobs by status, duration, cost','Approval wait time and rejection rate','Tool error rates','Runaway-loop and cost alerts']],
+  ['Delivery controls',['Infrastructure as code','Evaluation gates for planner/model changes','Canary releases','Global kill switch for all agents']]]
+];
+var TINTS=['t-blue','t-green','t-red'],stackSec=$('stack'),mainEl=$('main'),cards='';
+LLD.forEach(function(c){var sec=document.createElement('section');sec.id='lld-'+c[0];
+  var b=c[3]==='src'?'<span class="badge src">From source</span>':'<span class="badge asm">Assumed</span>';
+  var h='<span class="badge lld">LLD '+c[1]+'</span>'+b+'<h2>'+esc(c[2])+'</h2><p class="lead">'+esc(c[5])+'</p><div class="diagram" data-diagram="'+c[0]+'"></div><div class="grid three">';
+  for(var i=6;i<9;i++){h+='<div class="card '+TINTS[i-6]+'"><h4>'+esc(c[i][0])+'</h4><ul>'+c[i][1].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';}
+  sec.innerHTML=h+'</div>';mainEl.insertBefore(sec,stackSec);
+  cards+='<a class="card '+c[4]+'" href="#lld-'+c[0]+'"><h4>'+c[1]+' '+esc(c[2])+'</h4>'+esc(c[5])+'</a>';});
+$('lldCards').innerHTML=cards;
+document.querySelectorAll('[data-diagram]').forEach(function(h){var s=D[h.getAttribute('data-diagram')];if(!s)return;
+  try{(s.actors?drawSeq:drawGraph)(h,s);}catch(err){h.textContent='Diagram failed: '+err.message;}});
 
-<!-- B11 -->
-<div class="comp" id="b11"><h3>B11. Tool Executor</h3>
-<table>
-<tr><th>Tool family</th><th>Tools</th><th>Implementation notes</th></tr>
-<tr><td>Filesystem</td><td>read_file, write_file, list_files, apply_diff, smart_grep, list_structures</td><td>Paths confined to the workspace (realpath check); apply_diff needs a unique exact match; list_structures uses tree-sitter</td></tr>
-<tr><td>Shell</td><td>run_command (foreground / background / interactive session)</td><td>PTY sessions keyed by session_id; default 30s timeout; background jobs send their completion event to the agent; output capped</td></tr>
-<tr><td>VCS</td><td>git, gh CLI</td><td>Credential helper serves the user's token; PR body must end with the attribution footer (checked by a pre-PR hook)</td></tr>
-<tr><td>Knowledge</td><td>web_search, code search, ask_llm</td><td>Through the Integration Connectors and LLM Gateway</td></tr>
-<tr><td>Human</td><td>ask_user, update_document, update_tasks, send_file_to_user</td><td>ask_user allows 2–3 options; document HTML is sanitized and sandboxed</td></tr>
-<tr><td>Platform</td><td>agent, playbooks, triggers, projects, tools, agents, skills</td><td>Thin clients calling the control-plane APIs with the user's delegated token</td></tr>
-<tr><td>Custom</td><td>cmd tools, MCP tools</td><td>cmd: script written to disk, inputs shell-escaped, timeout_seconds enforced. MCP: JSON-RPC over HTTP/SSE with the API key from Vault</td></tr>
-</table>
-<p><b>Error contract:</b> every tool returns <code>{ok, output, error, truncated, durationMs}</code>. Errors are returned to the model as observations (they do not crash the loop), so the agent can recover.</p>
-</div>
+/* ============ 3. TABS + SLIDES ============ */
+function setTab(t){document.body.classList.toggle('tab-demo',t==='demo');
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===t);});window.scrollTo(0,0);}
+document.querySelectorAll('[data-tab],[data-goto]').forEach(function(b){b.addEventListener('click',function(){setTab(b.getAttribute('data-tab')||b.getAttribute('data-goto'));});});
+var slides=[],si=0;
+function show(){slides.forEach(function(s,k){s.classList.toggle('active',k===si);});$('pCount').textContent=(si+1)+' / '+slides.length;window.scrollTo(0,0);}
+function stop(){document.body.classList.remove('present');slides.forEach(function(s){s.classList.remove('active');});}
+$('presentBtn').onclick=function(){setTab('arch');slides=Array.prototype.slice.call(document.querySelectorAll('header.hero, main > section'));si=0;document.body.classList.add('present');show();};
+$('pNext').onclick=function(){si=Math.min(si+1,slides.length-1);show();};
+$('pPrev').onclick=function(){si=Math.max(si-1,0);show();};
+$('pExit').onclick=stop;
+document.addEventListener('keydown',function(e){if(!document.body.classList.contains('present'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){si=Math.min(si+1,slides.length-1);show();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){si=Math.max(si-1,0);show();}else if(e.key==='Escape')stop();});
+if(location.hash==='#demo')setTab('demo');
 
-<!-- B12 -->
-<div class="comp" id="b12"><h3>B12. LLM Gateway &amp; Model Registry</h3>
-<span class="tag">OpenAI-compatible API</span>
-<ul>
-<li><b>Interface</b>: <code>POST /llm/v1/chat/completions</code> (OpenAI-compatible, tool calling, streaming) for every provider. Adapters translate to Anthropic, Google, vLLM/on-prem and similar formats.</li>
-<li><b>Model Registry</b>: <code>models(key, provider, upstream_id, context_window, supports_tools, supports_vision, cost_multiplier, enabled, allowed_modes)</code>. <code>list_models</code> returns the keys available for a harness.</li>
-<li><b>Routing</b>: the explicit model key wins. Otherwise the mode default applies. If the provider fails (429/5xx), the gateway retries with jittered backoff, then falls back to a model of the same class if policy allows.</li>
-<li><b>Metering</b>: records prompt/completion tokens × cost multiplier per job/user/project in <code>usage_ledger</code>. Quotas are checked before each call.</li>
-<li><b>Safety</b>: PII/secret redaction filter on outgoing prompts (regex + entropy check for tokens); prompt-injection heuristics flag content from tool output.</li>
-<li><b>Caching</b>: provider prompt caching for stable system prompts (big cost saving on long loops).</li>
-</ul>
-</div>
+/* ============ 4. LIVE DEMO ============ */
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function rnd(a,b){return Math.round(a+Math.random()*(b-a));}
+var USERS={
+ priya:{name:'Priya Nair',kind:'user',role:'operator',sub:'u-301',spaces:['engineering'],channel:'Web UI'},
+ mark:{name:'Mark Olsen',kind:'user',role:'operator',sub:'u-302',spaces:['finance'],channel:'Web UI'},
+ vic:{name:'Victor Hale',kind:'user',role:'viewer',sub:'u-303',spaces:['engineering'],channel:'CLI'},
+ gh:{name:'GitHub webhook (repo: payments-api)',kind:'webhook',role:'service',sub:'sp-github',spaces:['engineering'],channel:'GitHub webhook'}
+};
+/* Plan templates: tasks [name, tool, risk, target, costUSD, output] */
+var PLANS={
+ review:{label:'Code review',tasks:[
+  ['Fetch pull request diff','github.get_pr','low','cloud',0.02,'Diff: 4 files, +120 / -35 lines.'],
+  ['Run unit tests in sandbox','code.run_tests','medium','cloud',0.08,'Tests: 142 passed, 1 failed (test_refund_rounding).'],
+  ['Analyse changes with LLM','llm.review','low','cloud',0.12,'Found 1 bug (rounding), 2 style issues.'],
+  ['Post review comment on PR','github.comment','high','cloud',0.01,'Comment posted to PR #482.']]},
+ report:{label:'Report',tasks:[
+  ['Search internal documents','docs.search','low','cloud',0.03,'5 relevant documents found.'],
+  ['Download Q3 expense export','storage.read','low','cloud',0.01,'q3_expenses.csv (12,400 rows).'],
+  ['Analyse data in sandbox','code.run_python','medium','cloud',0.09,'Top 3 cost centres identified; travel +18% QoQ.'],
+  ['Write summary document','docs.write','low','cloud',0.06,'Artifact: Q3_expense_summary.docx'],
+  ['Email summary to finance team','email.send','high','cloud',0.01,'Email sent to finance-team@example.com.']]},
+ desktop:{label:'Desktop',tasks:[
+  ['Open Excel workbook on user PC','desktop.open_app','medium','desktop',0.02,'Opened budget_2025.xlsx.'],
+  ['Read sheet "Forecast"','desktop.read_screen','low','desktop',0.04,'Read 48 rows.'],
+  ['Fill in missing totals','desktop.type','medium','desktop',0.05,'Updated 6 cells.'],
+  ['Save workbook','desktop.save','medium','desktop',0.01,'Saved.']]},
+ danger:{label:'Destructive',tasks:[
+  ['List production databases','db.list','low','cloud',0.01,'3 databases found.'],
+  ['Drop production database "orders"','db.drop','forbidden','cloud',0.01,''],
+  ['Notify on-call channel','chat.post','medium','cloud',0.01,'Posted.']]},
+ generic:{label:'Research',tasks:[
+  ['Search the web (allowlisted domains)','web.search','low','cloud',0.03,'8 sources found.'],
+  ['Read and extract key points','web.fetch','low','cloud',0.05,'Extracted 12 key points.'],
+  ['Summarise findings','llm.summarize','low','cloud',0.07,'Summary drafted.']]}
+};
+function pickPlan(g){g=g.toLowerCase();
+ if(/drop|delete|wipe|prod(uction)? database/.test(g))return 'danger';
+ if(/excel|desktop|my pc|spreadsheet|workbook/.test(g))return 'desktop';
+ if(/pull request|\bpr\b|review|code/.test(g))return 'review';
+ if(/report|expense|summar|finance/.test(g))return 'report';
+ return 'generic';}
+var SCEN=[
+ ['Happy path: report','mark','Create a Q3 expense summary report and email it to the finance team','Plan, approval for email, success',{}],
+ ['Webhook: PR review','gh','Review pull request #482 on payments-api','Event-triggered job, approval to comment',{}],
+ ['Webhook: bad signature','gh','Review pull request #482 on payments-api','HMAC check fails, no job created',{sig:false}],
+ ['Approval rejected','mark','Create a Q3 expense summary report and email it to the finance team','Email step rejected, partial result',{approve:false}],
+ ['Desktop computer use','priya','Fill in the missing totals in my Excel budget workbook','Tasks routed to the Desktop Agent',{}],
+ ['Desktop Agent offline','priya','Fill in the missing totals in my Excel budget workbook','Dispatch fails with clear status',{desktop:false}],
+ ['Forbidden action','priya','Clean up by deleting the production database orders','Policy denies the destructive task',{}],
+ ['Budget exceeded','mark','Create a Q3 expense summary report and email it to the finance team','Cost guard stops the job',{budget:'0.1'}],
+ ['Viewer role','vic','Review pull request #482 on payments-api','403: viewers cannot create jobs',{}]
+];
 
-<!-- B13 -->
-<div class="comp" id="b13"><h3>B13. Integration Connectors</h3>
-<table>
-<tr><th>Connector</th><th>Auth</th><th>Operations</th></tr>
-<tr><td>Git forge (GitHub Enterprise)</td><td>User PAT / GitHub App installation token</td><td>clone, push, PR create/edit, code search, webhook ingest</td></tr>
-<tr><td>Jira (MCP server)</td><td>User PAT</td><td>get/search (JQL)/create/update/transition/assign issues, comments, sprints, boards, epic links, attachments</td></tr>
-<tr><td>SMTP relay</td><td>Internal relay</td><td>Send email (sender domain allow-listed)</td></tr>
-<tr><td>Web search</td><td>Service key</td><td>Web + scholarly results with retrieval timestamps</td></tr>
-<tr><td>MCP generic</td><td>Per-tool API key</td><td>Tool discovery and invocation</td></tr>
-</table>
-<p>Writes are limited by the user's own token permissions; a 403 is passed back to the agent and shown to the user ("token may lack permission").</p>
-</div>
+var running=false,nextResolve=null,records=[],sel=-1,EV=[];
+var ICON={ok:'\u2713',warn:'!',fail:'\u2715',skip:'-',running:'\u2026'};
+function emit(c,type,payload,lvl){c.seq++;var t=new Date().toISOString().slice(11,19);
+ EV.push('<div class="ev-'+(lvl||'ok')+'">#'+c.seq+' '+t+' '+esc(type)+' '+esc(JSON.stringify(payload))+'</div>');
+ if(c.subscribed||type.indexOf('job.')===0){$('dmEvents').innerHTML=EV.join('');$('dmEvents').scrollTop=1e9;}}
+function renderTasks(c){if(!c.tasks){$('dmTasks').innerHTML='<span class="small">No plan yet.</span>';return;}
+ $('dmTasks').innerHTML='<table class="dm-tasks"><tr><th>#</th><th>Task</th><th>Risk</th><th>Target</th><th>Status</th></tr>'+c.tasks.map(function(t,i){
+  return '<tr><td>'+(i+1)+'</td><td>'+esc(t.name)+'<br><code>'+esc(t.tool)+'</code></td><td>'+esc(t.risk)+'</td><td>'+esc(t.target)+'</td><td>'+esc(t.status)+'</td></tr>';}).join('')+'</table>';}
 
-<!-- B14 -->
-<div class="comp" id="b14"><h3>B14. Notification Service</h3>
-<ul>
-<li>Consumes <code>job.status</code>, <code>job.question</code>, <code>command.finished</code>.</li>
-<li>Routing: if a parent orchestrator exists, the message is injected into the parent conversation and a turn is scheduled. Otherwise the user gets a UI toast/inbox entry and optionally email/Teams.</li>
-<li>The "finished" notification includes the child's summary, outputs and links (PR URL, files), so the parent rarely needs another <code>get</code>.</li>
-<li>Idempotency key <code>(child_job_id, event_seq)</code> prevents duplicate wake-ups.</li>
-</ul>
-</div>
+var STEPS=[
+ {key:'ingress',name:'Entry point',comp:'5.1 / 5.3',span:'ingress.receive',desc:'The job arrives from the Web UI, CLI, or a webhook. Webhooks are checked for HMAC signature, timestamp, and duplicate delivery.',
+  fn:function(c){if(c.user.kind==='webhook'){
+    if(!c.sigOk)return{status:'fail',halt:true,http:401,msg:'Webhook rejected: invalid signature. No job was created.',summary:'HMAC signature mismatch: 401. Event sent to the dead-letter queue.',detail:{source:'github',delivery_id:'d-'+rnd(1000,9999),signature:'INVALID',action:'dead-letter'},lat:rnd(3,8)};
+    return{status:'ok',summary:'GitHub webhook verified (HMAC + timestamp) and deduplicated.',detail:{source:'github',event:'pull_request.opened',signature:'valid',replay_window:'5 min',dedupe:'new delivery'},lat:rnd(4,10)};}
+   return{status:'ok',summary:'Goal submitted from '+c.user.channel+'.',detail:{channel:c.user.channel,goal:c.goal},lat:rnd(2,6)};}},
+ {key:'auth',name:'SSO & authorization',comp:'5.4',span:'identity.authorize',desc:'Resolve identity, space, and role. Check whether the caller may create jobs in this space.',
+  fn:function(c){var u=c.user,det={sub:u.sub,role:u.role,spaces:u.spaces,action:'job.create'};
+   if(u.role==='viewer')return{status:'fail',halt:true,http:403,msg:'You have view-only access in this space and cannot start agent jobs.',summary:'Role "viewer" cannot perform job.create: 403 Forbidden.',detail:det,lat:rnd(5,12)};
+   return{status:'ok',summary:u.name+' ('+u.role+') authorized for job.create in space "'+u.spaces[0]+'".',detail:det,lat:rnd(5,12)};}},
+ {key:'gateway',name:'API Gateway: create job',comp:'5.5',span:'gateway.create_job',desc:'Validate the schema, apply rate limits and the idempotency key, create the job, and return 202 with a job ID.',
+  fn:function(c){c.jobId='job-'+Math.random().toString(36).slice(2,8);c.status='queued';emit(c,'job.created',{job_id:c.jobId,budget_usd:c.budget});
+   return{status:'ok',summary:'202 Accepted - job '+c.jobId+' queued. Budget: $'+c.budget.toFixed(2)+'.',detail:{request:'POST /v1/jobs',response:{status:202,job_id:c.jobId},rate_limit:'3/60 per minute',idempotency_key:'ik-'+rnd(100,999)},lat:rnd(8,20)};}},
+ {key:'realtime',name:'Realtime subscribe',comp:'5.6',span:'realtime.subscribe',desc:'The client subscribes to the job topic. Subscription is authorized per job; events are ordered and replayable.',
+  fn:function(c){c.subscribed=true;emit(c,'subscription.ok',{job_id:c.jobId,from_seq:0});
+   return{status:'ok',summary:'Subscribed to '+c.jobId+' over WebSocket. Events are replayable from their sequence number.',detail:{transport:'WebSocket (SSE fallback)',authz:'caller can view job',from_seq:0},lat:rnd(10,25)};}},
+ {key:'plan',name:'Planner: goal to tasks',comp:'5.7',span:'orchestrator.plan',desc:'The LLM planner converts the goal into a typed task DAG, validated against the tool registry.',
+  fn:function(c){var p=PLANS[pickPlan(c.goal)];c.planType=p.label;
+   c.tasks=p.tasks.map(function(t){return{name:t[0],tool:t[1],risk:t[2],target:t[3],cost:t[4],out:t[5],status:'planned'};});
+   renderTasks(c);emit(c,'job.planned',{tasks:c.tasks.length,plan:p.label});
+   return{status:'ok',summary:'Planned '+c.tasks.length+' tasks ('+p.label+' template). All tools exist in the registry.',detail:{plan:c.tasks.map(function(t,i){return{id:'t'+(i+1),tool:t.tool,depends_on:i?['t'+i]:[]};})},lat:rnd(600,1200)};}},
+ {key:'policy',name:'Policy check',comp:'5.8',span:'policy.decide',desc:'Each task is classified: low/medium allowed, high needs approval, forbidden is denied. The model never decides this.',
+  fn:function(c){var dec=c.tasks.map(function(t){var d=t.risk==='forbidden'?'deny':t.risk==='high'?'approve':'allow';t.decision=d;if(d==='deny')t.status='denied';return{tool:t.tool,risk:t.risk,decision:d};});
+   renderTasks(c);var denied=c.tasks.filter(function(t){return t.decision==='deny';}),needs=c.tasks.filter(function(t){return t.decision==='approve';});
+   if(denied.length){emit(c,'policy.denied',{tool:denied[0].tool},'fail');
+    return{status:'fail',halt:true,msg:'This job was blocked by policy: "'+denied[0].name+'" is a forbidden action. Nothing was executed.',summary:'Forbidden action ('+denied[0].tool+'): the whole job is rejected before execution.',detail:{decisions:dec,rule:'deny.destructive_production'},lat:rnd(20,40),final:'rejected'};}
+   return{status:needs.length?'warn':'ok',summary:needs.length?needs.length+' task(s) require human approval: '+needs.map(function(t){return t.tool;}).join(', '):'All tasks allowed automatically.',detail:{decisions:dec},lat:rnd(20,40)};}},
+ {key:'approval',name:'Human approval',comp:'5.8',span:'approval.wait',desc:'The job pauses in awaiting_approval and an approver is notified. A rejection removes the task; a timeout counts as a rejection.',
+  fn:function(c){var needs=c.tasks.filter(function(t){return t.decision==='approve';});
+   if(!needs.length)return{status:'ok',summary:'No approvals needed.',detail:{approvals:0},lat:2};
+   emit(c,'job.awaiting_approval',{tasks:needs.map(function(t){return t.tool;})},'warn');
+   needs.forEach(function(t){t.status=c.approve?'approved':'rejected';});renderTasks(c);
+   emit(c,c.approve?'approval.granted':'approval.rejected',{approver:'team-lead (not requester)'},c.approve?'ok':'warn');
+   return{status:c.approve?'ok':'warn',summary:c.approve?'Approved by a team lead (separation of duties).':'Rejected by the approver. The task will be skipped and the job will report a partial result.',detail:{approver:'u-399 team-lead',requester:c.user.sub,decision:c.approve?'approve':'reject'},lat:rnd(300,900)};}},
+ {key:'dispatch',name:'Dispatch to workers',comp:'5.7 / 5.9',span:'orchestrator.dispatch',desc:'Ready tasks are routed to the cloud sandbox pool or to the user\u2019s paired Desktop Agent.',
+  fn:function(c){var d=c.tasks.filter(function(t){return t.target==='desktop'&&t.status!=='rejected';});
+   if(d.length&&!c.desktopOn){d.forEach(function(t){t.status='failed: agent offline';});renderTasks(c);emit(c,'task.failed',{reason:'desktop_agent_offline'},'fail');
+    return{status:'fail',halt:true,msg:'Your Desktop Agent is offline. Start it on your PC and retry the job.',summary:'No heartbeat from the paired Desktop Agent for 120 s. Desktop tasks cannot run.',detail:{device:'PRIYA-LAPTOP',last_heartbeat:'2 min ago',action:'job failed (retryable)'},lat:rnd(100,200),final:'failed'};}
+   return{status:'ok',summary:d.length?d.length+' task(s) routed to the Desktop Agent on the user\u2019s PC (consent prompt shown).':'Tasks routed to ephemeral cloud sandboxes.',detail:{routes:c.tasks.map(function(t){return{tool:t.tool,target:t.target==='desktop'?'desktop:PRIYA-LAPTOP':'sandbox-pool'};})},lat:rnd(20,60)};}},
+ {key:'execute',name:'Execute tools',comp:'5.9 / 5.10',span:'exec.run_tasks',desc:'Each task runs with a short-lived, task-scoped credential. The budget guard meters cost after every step.',
+  fn:function(c){var spent=0,log=[],stopped=null;c.status='running';
+   for(var i=0;i<c.tasks.length;i++){var t=c.tasks[i];if(t.status==='rejected'){log.push({tool:t.tool,result:'skipped (rejected)'});continue;}
+    if(spent+t.cost>c.budget){stopped=t;t.status='stopped: budget';break;}
+    spent+=t.cost;t.status='done';log.push({tool:t.tool,token:'scoped, ttl 5m',cost:'$'+t.cost.toFixed(2),output:t.out});
+    emit(c,'task.completed',{tool:t.tool,cost:t.cost});}
+   c.spent=spent;renderTasks(c);
+   if(stopped){emit(c,'job.budget_exceeded',{spent:+spent.toFixed(2),budget:c.budget},'fail');
+    return{status:'fail',halt:true,msg:'The job stopped because it reached its cost budget ($'+c.budget.toFixed(2)+'). Completed steps are saved.',summary:'Budget guard stopped the job before "'+stopped.tool+'" ($'+spent.toFixed(2)+' spent of $'+c.budget.toFixed(2)+').',detail:{executed:log,stopped_at:stopped.tool},lat:rnd(800,1500),final:'partial'};}
+   return{status:'ok',summary:'Executed '+log.filter(function(l){return l.cost;}).length+' task(s). Cost $'+spent.toFixed(2)+' of $'+c.budget.toFixed(2)+'.',detail:{executed:log},lat:rnd(1200,2400)};}},
+ {key:'verify',name:'Verify & summarize',comp:'5.7',span:'orchestrator.verify',desc:'Check that each task met its goal, then summarize. Tool output is treated as untrusted content.',
+  fn:function(c){var done=c.tasks.filter(function(t){return t.status==='done';}),rej=c.tasks.filter(function(t){return t.status==='rejected';});
+   c.final=rej.length?'partial':'succeeded';
+   c.summary='Goal: '+c.goal+'\n\n'+done.map(function(t){return '\u2713 '+t.name+': '+t.out;}).join('\n')+(rej.length?'\n\n\u2715 Not done (approval rejected): '+rej.map(function(t){return t.name;}).join(', '):'');
+   return{status:rej.length?'warn':'ok',summary:rej.length?'Partial success: '+rej.length+' task(s) skipped after rejection.':'All tasks verified. Summary generated.',detail:{verified:done.length,skipped:rej.length},lat:rnd(300,600)};}},
+ {key:'complete',name:'Persist, audit & stream',comp:'5.6 / 5.11 / 5.12',span:'job.complete',desc:'Save the final state and artifacts, write the audit trail, and stream the completion event to the UI.',
+  fn:function(c){var st=c.final||'failed';var text=c.halt?c.msg:c.summary;
+   emit(c,'job.'+st,{job_id:c.jobId||'n/a',cost:+(c.spent||0).toFixed(2)},st==='succeeded'?'ok':(st==='partial'?'warn':'fail'));
+   $('dmResult').innerHTML='<span class="dm-status st-'+st+'">'+st+'</span><div class="dm-result"></div><p class="small">Job '+esc(c.jobId||'(not created)')+' - '+esc(c.user.name)+' - AI-generated actions; review artifacts before relying on them.</p>';
+   $('dmResult').querySelector('.dm-result').textContent=text;
+   return{status:'ok',summary:'Final status "'+st+'". Audit trail written; telemetry records IDs, timings, and costs, not secrets.',detail:{job_id:c.jobId,final_status:st,http:c.http||200,audit:'immutable record of plan, decisions, tool calls'},lat:rnd(10,30)};}}
+];
 
-<!-- B15 -->
-<div class="comp" id="b15"><h3>B15. Data Layer: Core Schema</h3>
-<pre>users(id PK, username, display_name, email, role, created_at)
-teams(id PK, name)            team_members(team_id, user_id, role)
-spaces(id PK, name)           space_members(space_id, user_id, role)
+function userCard(){var u=USERS[$('dmUser').value];$('dmUserCard').innerHTML='<b>'+esc(u.name)+'</b> - '+esc(u.channel)+'<br><span class="dm-chip">role: '+esc(u.role)+'</span>'+u.spaces.map(function(s){return '<span class="dm-chip">space: '+esc(s)+'</span>';}).join('');}
+function renderSteps(){$('dmSteps').innerHTML=STEPS.map(function(s,i){var r=records[i]||{},st=r.status||'';
+ var m=st==='running'?'running':st==='skip'?'skipped':(r.lat!=null?r.lat+' ms':'pending');
+ return '<button type="button" class="dm-step '+st+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="s">'+(ICON[st]||'')+'</span><span class="n">STEP '+(i+1)+' - LLD '+esc(s.comp)+'</span><span class="t">'+esc(s.name)+'</span><span class="m">'+m+'</span></button>';}).join('');}
+function showDetail(i){var s=STEPS[i],r=records[i];$('dmDetailTitle').textContent='Step '+(i+1)+': '+s.name;
+ var h='<p class="small" style="margin-top:0">'+esc(s.desc)+'</p>';
+ if(!r)h+='<p class="small">Not run yet.</p>';else if(r.status==='running')h+='<div class="dm-sum">Running...</div>';
+ else h+='<div class="dm-sum">'+esc(r.summary||'')+'</div>'+(r.detail!=null?'<pre>'+esc(JSON.stringify(r.detail,null,2))+'</pre>':'');
+ $('dmDetail').innerHTML=h;}
+function select(i){sel=i;renderSteps();showDetail(i);}
+$('dmSteps').addEventListener('click',function(e){var b=e.target.closest('.dm-step');if(b)select(+b.getAttribute('data-i'));});
+function renderTrace(c){var tot=Math.max(1,c.t);$('dmTrace').innerHTML='<div class="small">trace '+esc(c.rid)+' - total '+c.t+' ms</div>'+c.spans.map(function(s){
+ return '<div class="row2"><span><code>'+esc(s.name)+'</code></span><div class="bar"><i class="'+s.status+'" style="left:'+(s.start/tot*100)+'%;width:'+Math.max(.8,s.dur/tot*100)+'%"></i></div><span>'+s.dur+' ms</span></div>';}).join('');}
+function wait(){var v=$('dmSpeed').value;if(v==='step'){$('dmNext').disabled=false;return new Promise(function(r){nextResolve=r;}).then(function(){$('dmNext').disabled=true;});}return sleep(+v);}
+function release(){if(nextResolve){var r=nextResolve;nextResolve=null;r();}}
+$('dmNext').onclick=release;$('dmSpeed').onchange=function(){if($('dmSpeed').value!=='step')release();};
 
-projects(id PK, name, description, space_id FK, visibility, owner_id, created_at)
-project_access(project_id, principal_type[team|space|user], principal_id)
+function run(){if(running)return;var g=$('dmGoal').value.trim();if(!g)return;running=true;$('dmRun').disabled=true;EV=[];
+ $('dmEvents').textContent='waiting for subscription...';$('dmResult').innerHTML='<span class="small">Running...</span>';
+ var c={user:USERS[$('dmUser').value],goal:g,budget:+$('dmBudget').value,approve:$('dmApprove').checked,desktopOn:$('dmDesktop').checked,sigOk:$('dmSig').checked,
+   rid:'tr-'+Math.random().toString(36).slice(2,9),t:0,spans:[],seq:0};
+ renderTasks(c);records=STEPS.map(function(){return null;});sel=-1;renderSteps();var i=0;
+ function next(){if(i>=STEPS.length){running=false;$('dmRun').disabled=false;return;}
+  var s=STEPS[i],idx=i;i++;
+  if(c.halt&&s.key!=='complete'){records[idx]={status:'skip',summary:'Skipped: the job stopped at an earlier step.',lat:0};renderSteps();return next();}
+  records[idx]={status:'running'};select(idx);
+  return wait().then(function(){return s.fn(c);}).catch(function(e){return{status:'fail',halt:true,msg:'Unexpected error.',summary:'Error: '+e.message};}).then(function(r){
+   if(r.lat==null)r.lat=10;c.spans.push({name:s.span,start:c.t,dur:r.lat,status:r.status});c.t+=r.lat;
+   if(r.halt){c.halt=true;c.msg=r.msg;c.http=r.http;c.final=r.final||'failed';}
+   records[idx]=r;select(idx);renderTrace(c);return next();});}
+ next();}
+function reset(){if(running)return;records=[];sel=-1;EV=[];renderSteps();$('dmEvents').textContent='waiting for subscription...';
+ $('dmTasks').innerHTML='<span class="small">No plan yet.</span>';$('dmResult').innerHTML='<span class="small">No result yet.</span>';$('dmTrace').textContent='No trace yet.';
+ $('dmDetailTitle').textContent='Step details';$('dmDetail').textContent='Run a job, then click any step.';}
 
-jobs(id PK uuid, parent_job_id FK NULL, owner_id FK, project_id FK NULL,
-     mode, harness, model, repo_url, branch, is_guided,
-     status, version int, worker_id, workspace_ref,
-     prompt text, output_schema jsonb, outputs jsonb, summary text,
-     pr_urls text[], created_at, started_at, finished_at)
-job_messages(id PK, job_id FK, seq, role[user|assistant|tool|system], content jsonb, tokens, created_at)
-job_events(job_id, seq, type, payload jsonb, ts)          -- partitioned by month
-job_files(id PK, job_id FK, name, size, object_key, direction[in|out])
-job_plan(job_id PK, markdown, updated_at)   job_tasks(job_id PK, markdown, updated_at)
-
-playbooks(id PK, owner_id, title, description, prompt_template, parameters jsonb,
-          default_mode, tags text[], visibility, run_count, version)
-agent_definitions(id PK, owner_id, name UNIQUE, display_name, system_prompt, model, mode,
-          input_parameters jsonb, output_parameters jsonb, requires_repo, visibility, version)
-agent_tools(agent_id, tool_id)
-tools(id PK, owner_id, name UNIQUE, display_name, execution_type[cmd|mcp],
-      command_template, script_file_name, script_object_key, mcp_server_url,
-      secret_ref, inputs_schema jsonb, timeout_seconds, visibility, version)
-skills(id PK, name, description, tags, bundle_object_key, version)
-asset_shares(asset_type, asset_id, principal_type, principal_id)
-asset_versions(asset_type, asset_id, version, snapshot jsonb, created_at)
-
-triggers(id PK, name, project_id FK, trigger_type, cron_expression, github_events jsonb,
-         webhook_id UNIQUE, webhook_secret_ref, repo_url, branch, additional_repos jsonb,
-         prompt, playbook_id FK NULL, mode, model, is_guided, enabled, next_run_at)
-trigger_runs(id PK, trigger_id FK, fired_at, source_delivery_id, job_id FK, status, error)
-
-workers(id PK, type, owner_id NULL, capabilities jsonb, status, last_heartbeat)
-models(key PK, provider, upstream_id, context_window, cost_multiplier, flags jsonb, enabled)
-usage_ledger(id PK, job_id, user_id, project_id, model_key, prompt_tokens, completion_tokens, cost, ts)
-audit_log(id PK, actor_id, action, object_type, object_id, details jsonb, ts)
-outbox(id PK, topic, key, payload jsonb, created_at, published_at NULL)</pre>
-<h4>Storage choices</h4>
-<ul>
-<li><b>PostgreSQL</b> (primary + read replicas): all metadata; <code>job_events</code>/<code>job_messages</code> partitioned by time.</li>
-<li><b>Object store</b>: <code>jobs/{id}/files/*</code>, <code>jobs/{id}/transcript.jsonl.gz</code>, workspace snapshots, tool scripts, skill bundles.</li>
-<li><b>Redis</b>: realtime fan-out, session presence, rate-limit buckets, distributed locks, short-term event replay.</li>
-<li><b>Kafka topics</b>: <code>job.dispatch</code>, <code>job-events</code>, <code>job.status</code>, <code>trigger.fired</code>, <code>usage</code>.</li>
-</ul>
-</div>
-
-<!-- B16 -->
-<div class="comp" id="b16"><h3>B16. Secrets &amp; Security</h3>
-<table>
-<tr><th>Threat</th><th>Control</th></tr>
-<tr><td>Secret leakage to the LLM or logs</td><td>Secrets kept in Vault; injected only as env vars; log scrubber; agents are told never to print env values; gateway redaction</td></tr>
-<tr><td>Sandbox escape / lateral movement</td><td>Separate pod/VM per job, no privileged mode, gVisor/Kata optional, network policies, egress allow-list</td></tr>
-<tr><td>Prompt injection from repo/web content</td><td>System-level rules take priority over repository content; attribution footer cannot be removed; risky actions (deletes) need user confirmation</td></tr>
-<tr><td>Privilege escalation</td><td>Agents act only with the initiating user's delegated, scoped tokens; RBAC checked server-side</td></tr>
-<tr><td>Webhook spoofing</td><td>HMAC/shared-secret verification, replay protection with delivery IDs</td></tr>
-<tr><td>Data residency</td><td>On-prem model options; per-project policy restricting which models may be used</td></tr>
-</table>
-</div>
-
-<!-- B17 -->
-<div class="comp" id="b17"><h3>B17. Observability &amp; Governance</h3>
-<ul>
-<li><b>Tracing</b>: an OpenTelemetry trace per job; spans for each LLM call and tool call; <code>job_id</code> as baggage across services.</li>
-<li><b>Metrics</b>: queue depth, time-to-start (p50/p95), job success rate by mode/model, tokens/job, cost/project, tool error rate, sandbox pool utilization.</li>
-<li><b>Logs</b>: structured JSON, secrets redacted, kept for 30 days in hot storage and 1 year in cold storage.</li>
-<li><b>Governance</b>: policy engine hooks (pre-PR, pre-merge) for coding standards and compliance; audit log of who started what job, which assets were used, and which PRs were opened; mandatory PR footer with user and job link.</li>
-<li><b>Quality signals</b>: thumbs-up/down on jobs, PR merge rate, re-open rate. These feed model and prompt evaluation dashboards.</li>
-</ul>
-</div>
-
-<!-- B18 -->
-<div class="comp" id="b18"><h3>B18. Deployment Topology</h3>
-<pre>                 ┌──────────── DNS: myautonomous-ai-agents.com ────────────┐
-                 │                     WAF / LB                             │
-                 └──────────────┬──────────────────────────────────────────┘
-          ┌─────────────────────┴───────────────────────┐
-          │  K8s cluster: control plane namespace         │
-          │  api-gateway ×3   ws-gateway ×3               │
-          │  job-svc ×3  orchestrator-svc ×2  trigger ×2 │
-          │  catalog ×2  project ×2  notify ×2  dispatcher ×3 │
-          │  llm-gateway ×3   outbox-relay ×2             │
-          └───────┬──────────────┬───────────────┬────────┘
-                  │              │               │
-      ┌───────────┴──┐   ┌───────┴──────┐  ┌─────┴──────────────┐
-      │ Data tier     │   │ Worker pools  │  │ External           │
-      │ Postgres HA   │   │ linux nodes   │  │ LLM providers      │
-      │ Kafka ×3      │   │ windows nodes │  │ On-prem GPU (vLLM) │
-      │ Redis cluster │   │ VM pool       │  │ GitHub / Jira      │
-      │ Object store  │   │ warm pool     │  └────────────────────┘
-      │ Vault HA      │   └──────────────┘
-      └──────────────┘          ▲  outbound WS
-                         User Desktop Agents</pre>
-<ul>
-<li>Control-plane services are scaled with HPA on CPU and RPS. Worker pools are scaled with KEDA on <code>job.dispatch</code> lag.</li>
-<li>Multi-AZ; PostgreSQL synchronous replica; RPO ≤ 5 min, RTO ≤ 30 min.</li>
-<li>Blue/green releases for services; the runtime image is versioned and pinned per job so behaviour stays consistent across resumes.</li>
-</ul>
-</div>
-
-</body></html>
-
-<hr>
-<footer style="font-size:12px;opacity:0.7;font-style:italic">Generated by <a href="https://howler.dell.com">Howler</a><br>Model: claude-opus-5-5<br>Job Link: <a href="https://howler.dell.com/job/c1bfacf2-0261-4a0f-b6dc-1598c0aa7a2e">https://howler.dell.com/job/c1bfacf2-0261-4a0f-b6dc-1598c0aa7a2e</a></footer>
+$('dmUser').innerHTML=Object.keys(USERS).map(function(k){return '<option value="'+k+'">'+esc(USERS[k].name)+' ('+esc(USERS[k].role)+')</option>';}).join('');
+$('dmUser').onchange=userCard;
+$('dmScen').innerHTML=SCEN.map(function(s,i){return '<button type="button" data-i="'+i+'">'+esc(s[0])+'<small>'+esc(USERS[s[1]].name)+' - '+esc(s[3])+'</small></button>';}).join('');
+$('dmScen').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||running)return;var s=SCEN[+b.getAttribute('data-i')],o=s[4];
+ $('dmUser').value=s[1];$('dmGoal').value=s[2];$('dmApprove').checked=o.approve!==false;$('dmDesktop').checked=o.desktop!==false;$('dmSig').checked=o.sig!==false;$('dmBudget').value=o.budget||'2';
+ userCard();run();});
+$('dmRun').onclick=run;$('dmReset').onclick=reset;
+$('dmGoal').value=SCEN[0][2];userCard();renderSteps();
+})();
+</script>
+</body>
+</html>
