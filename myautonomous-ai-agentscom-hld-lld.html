@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>myautonomous-ai-agents.com – HLD &amp; LLD</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:0;padding:28px 40px;color:#1d2330;background:#f6f8fb;line-height:1.5}
+h1{color:#0b4f8a;margin-bottom:4px}h2{color:#0b4f8a;border-bottom:2px solid #d6e2f0;padding-bottom:4px;margin-top:40px}
+h3{color:#0b4f8a;margin-top:26px}h4{margin:16px 0 6px;color:#333}
+.note{background:#fff7e0;border-left:4px solid #f0b400;padding:10px 14px;margin:14px 0;font-size:14px}
+.toc{background:#fff;border:1px solid #cfdbea;border-radius:10px;padding:10px 20px;columns:2;font-size:14px}
+.toc a{color:#0b4f8a;text-decoration:none}
+.layer{background:#fff;border:1px solid #cfdbea;border-radius:10px;padding:10px 14px;margin:10px 0;box-shadow:0 1px 3px #0001}
+.layer h3{margin:0 0 8px;font-size:15px;color:#fff;display:inline-block;padding:3px 10px;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.box{flex:1 1 150px;background:#eef4fb;border:1px solid #c3d5ea;border-radius:8px;padding:8px 10px;font-size:13px}
+.box b{display:block;color:#0b4f8a;margin-bottom:2px}
+.arrow{text-align:center;color:#7a8ba3;font-size:20px;margin:-4px 0}
+.c1{background:#5b6b82}.c2{background:#2a7ab0}.c3{background:#0b4f8a}.c4{background:#1f8a5b}.c5{background:#8a4fb0}.c6{background:#b0662a}.c7{background:#555}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px;margin:6px 0}th,td{border:1px solid #d6e2f0;padding:6px 9px;text-align:left;vertical-align:top}th{background:#e6eef8}
+ol li,ul li{margin:3px 0}code{background:#e9eef5;padding:1px 5px;border-radius:4px;font-size:12.5px}
+pre{background:#1e2633;color:#e3eaf3;padding:12px 14px;border-radius:8px;font-size:12.5px;overflow-x:auto;line-height:1.45}
+.side{display:grid;grid-template-columns:3fr 1fr;gap:10px}
+.comp{background:#fff;border:1px solid #cfdbea;border-left:5px solid #0b4f8a;border-radius:8px;padding:4px 18px 12px;margin:18px 0}
+.tag{display:inline-block;background:#e6eef8;color:#0b4f8a;font-size:12px;padding:1px 8px;border-radius:10px;margin-right:4px}
+</style></head><body>
+
+<h1>myautonomous-ai-agents.com</h1>
+<div style="font-size:17px">Autonomous AI Agent Orchestration Platform: High-Level Design (HLD) &amp; Low-Level Design (LLD)</div>
+
+<div class="note"><b>Scope note:</b> This is a reference design for a platform that runs autonomous AI agents for software engineering, research, documentation and desktop automation. Component names, APIs, schemas and technology choices are suggestions to adapt to your own environment.</div>
+
+<div class="toc">
+<b>Part A: HLD</b><br>
+<a href="#a1">1. Purpose &amp; scope</a><br>
+<a href="#a2">2. High-level architecture</a><br>
+<a href="#a3">3. Component summary</a><br>
+<a href="#a4">4. Key end-to-end flows</a><br>
+<a href="#a5">5. Cross-cutting concerns</a><br>
+<a href="#a6">6. Technology mapping</a><br>
+<b>Part B: LLD</b><br>
+<a href="#b1">B1. Web UI</a><br>
+<a href="#b2">B2. API Gateway &amp; Identity</a><br>
+<a href="#b3">B3. Realtime Event Channel</a><br>
+<a href="#b4">B4. Job Service</a><br>
+<a href="#b5">B5. Orchestrator Service</a><br>
+<a href="#b6">B6. Trigger Service</a><br>
+<a href="#b7">B7. Catalog Service</a><br>
+<a href="#b8">B8. Project Service</a><br>
+<a href="#b9">B9. Dispatcher &amp; Worker Manager</a><br>
+<a href="#b10">B10. Agent Runtime</a><br>
+<a href="#b11">B11. Tool Executor</a><br>
+<a href="#b12">B12. LLM Gateway &amp; Model Registry</a><br>
+<a href="#b13">B13. Integration Connectors</a><br>
+<a href="#b14">B14. Notification Service</a><br>
+<a href="#b15">B15. Data Layer (schema)</a><br>
+<a href="#b16">B16. Secrets &amp; Security</a><br>
+<a href="#b17">B17. Observability &amp; Governance</a><br>
+<a href="#b18">B18. Deployment topology</a>
+</div>
+
+<!-- ======================= PART A: HLD ======================= -->
+<h2 id="a1">Part A: High-Level Design</h2>
+<h3>1. Purpose &amp; scope</h3>
+<p><b>myautonomous-ai-agents.com</b> lets people and automations hand tasks to autonomous AI agents. Examples: fix a bug, review a PR, write a design doc, triage Jira tickets, or operate a desktop. The platform:</p>
+<ul>
+<li>sets up an isolated <b>workspace</b> (container/VM) for each job, usually with a cloned Git repo;</li>
+<li>runs an <b>agent loop</b> where an LLM repeatedly picks tools (shell, file edits, git, search, Jira…) until the goal is met;</li>
+<li>streams progress live, asks humans for input when blocked, and returns PRs, files, summaries and typed <b>structured outputs</b>;</li>
+<li>lets a long-running <b>orchestrator</b> agent split work into several sub-jobs and coordinate them;</li>
+<li>packages repeatable work as <b>playbooks, agent definitions, custom tools, skills and triggers</b> (cron / GitHub events / webhooks).</li>
+</ul>
+
+<h3 id="a2">2. High-level architecture</h3>
+<div class="side"><div>
+<div class="layer"><h3 class="c1">① Clients &amp; Entry Points</h3><div class="row">
+<div class="box"><b>Web UI</b>SPA: chat, job view, live plan/tasks, document panel</div>
+<div class="box"><b>Desktop Agent</b>Local Windows worker for computer use on the user's own PC</div>
+<div class="box"><b>CLI / IDE plug-ins</b>Developer tooling, API clients</div>
+<div class="box"><b>Event sources</b>GitHub webhooks, custom webhooks, cron</div>
+</div></div>
+<div class="arrow">▼</div>
+<div class="layer"><h3 class="c2">② Edge</h3><div class="row">
+<div class="box"><b>SSO / Identity</b>OIDC (corporate IdP), users, teams, spaces, roles</div>
+<div class="box"><b>API Gateway</b>REST <code>/v1/*</code>, authN/Z, rate limits, webhook token check</div>
+<div class="box"><b>Realtime channel</b>WebSocket/SSE that streams job events to the UI</div>
+</div></div>
+<div class="arrow">▼</div>
+<div class="layer"><h3 class="c3">③ Control Plane</h3><div class="row">
+<div class="box"><b>Job Service</b>Job CRUD, state machine, messaging</div>
+<div class="box"><b>Orchestrator Service</b>Parent→child jobs, wake-up notifications</div>
+<div class="box"><b>Trigger Service</b>Cron, GitHub events, custom webhooks</div>
+<div class="box"><b>Catalog Service</b>Playbooks, Agent Definitions, Tools, Skills</div>
+<div class="box"><b>Project Service</b>Sharing, env vars</div>
+<div class="box"><b>Notification Service</b>Parent wake-ups, UI, email</div>
+</div></div>
+<div class="arrow">▼ dispatch via queue</div>
+<div class="layer"><h3 class="c4">④ Execution Plane</h3><div class="row">
+<div class="box"><b>Dispatcher</b>Worker selection &amp; provisioning</div>
+<div class="box"><b>Linux containers</b>Default code/chat jobs</div>
+<div class="box"><b>Windows containers</b>Windows builds/tools</div>
+<div class="box"><b>Computer-use VMs</b>Desktop VM or user's local PC</div>
+<div class="box"><b>External harnesses</b>Third-party coding agents</div>
+</div>
+<div class="row" style="margin-top:8px"><div class="box" style="flex:4"><b>Agent Runtime + Tool Executor (inside each worker)</b>Prompt assembly → LLM call → tool calls → observation → repeat, until <code>task_complete</code>.</div></div></div>
+<div class="arrow">▼</div>
+<div class="layer"><h3 class="c5">⑤ AI Layer</h3><div class="row">
+<div class="box"><b>LLM Gateway</b>One API in front of many providers / on-prem models</div>
+<div class="box"><b>Model Registry</b>Model keys, cost multipliers, routing policy</div>
+<div class="box"><b>Metering</b>Tokens, cost, quotas</div>
+</div></div>
+</div><div>
+<div class="layer"><h3 class="c6">⑥ Integrations</h3><div class="row">
+<div class="box"><b>Git forge</b>clone, PRs, code search, webhooks</div>
+<div class="box"><b>Jira</b>issues, sprints, comments</div>
+<div class="box"><b>MCP servers</b>user-registered tools</div>
+<div class="box"><b>SMTP</b>email</div>
+<div class="box"><b>Web search</b></div>
+</div></div>
+<div class="layer"><h3 class="c7">⑦ Data</h3><div class="row">
+<div class="box"><b>PostgreSQL</b>metadata</div>
+<div class="box"><b>Event bus</b>dispatch, events</div>
+<div class="box"><b>Object store</b>artifacts, transcripts</div>
+<div class="box"><b>Redis</b>cache, locks, presence</div>
+<div class="box"><b>Vault</b>secrets</div>
+</div></div>
+<div class="layer"><h3 class="c3">⑧ Governance</h3><div class="row">
+<div class="box"><b>RBAC</b>private · team · space · global</div>
+<div class="box"><b>Attribution</b>PR footer</div>
+<div class="box"><b>Policy engine</b>checks, audit</div>
+</div></div>
+</div></div>
+
+<h3 id="a3">3. Component summary</h3>
+<table>
+<tr><th>Component</th><th>Responsibility</th></tr>
+<tr><td>Web UI</td><td>Chat with agents; live job view; plan/task/document panels; catalog management</td></tr>
+<tr><td>API Gateway &amp; Identity</td><td>Single entry point; SSO; RBAC; rate limiting; webhook authentication</td></tr>
+<tr><td>Realtime Channel</td><td>Pushes job events (steps, plan, questions, completion) to subscribed clients</td></tr>
+<tr><td>Job Service</td><td>Source of truth for jobs, their state machine, messages and outputs</td></tr>
+<tr><td>Orchestrator Service</td><td>Long-lived manager agents that delegate and coordinate child jobs</td></tr>
+<tr><td>Trigger Service</td><td>Starts jobs from cron schedules, GitHub events and custom webhooks</td></tr>
+<tr><td>Catalog Service</td><td>Reusable playbooks, agent definitions, tools (cmd/MCP) and skills</td></tr>
+<tr><td>Project Service</td><td>Grouping, sharing, env vars injected into jobs</td></tr>
+<tr><td>Dispatcher &amp; Worker Manager</td><td>Provisions sandboxes, assigns jobs to workers, manages worker lifecycle</td></tr>
+<tr><td>Agent Runtime</td><td>The agent loop: context, LLM calls, tool calling, plan/tasks, completion rules</td></tr>
+<tr><td>Tool Executor</td><td>Runs built-in, custom cmd and MCP tools safely with timeouts</td></tr>
+<tr><td>LLM Gateway</td><td>Provider abstraction, routing, retries, metering</td></tr>
+<tr><td>Integration Connectors</td><td>Git forge, Jira, SMTP, search, MCP</td></tr>
+<tr><td>Notification Service</td><td>Wakes parent orchestrators, notifies users</td></tr>
+<tr><td>Data Layer</td><td>PostgreSQL, object store, Redis, event bus, Vault</td></tr>
+</table>
+
+<h3 id="a4">4. Key end-to-end flows</h3>
+<h4>4.1 Job lifecycle (Code mode)</h4>
+<ol>
+<li>Client calls <code>POST /v1/jobs</code> (prompt, mode, repo, model, files, output schema).</li>
+<li>The Job Service saves the job (<i>queued</i>) and publishes <code>job.dispatch</code>.</li>
+<li>The Dispatcher provisions a sandbox, injects env and secrets, clones the repo, and starts the Agent Runtime (<i>running</i>).</li>
+<li>Agent loop: LLM → tool → observation. Every step goes to the event bus, then the Realtime channel, then the UI.</li>
+<li><code>ask_user</code> moves the job to <i>waiting_for_input</i> and the parent or user is notified. A reply resumes it.</li>
+<li>The agent opens a PR with the attribution footer. Artifacts go to the object store.</li>
+<li><code>task_complete</code> sets the job to <i>completed</i>. The Notification Service wakes the parent orchestrator.</li>
+</ol>
+<h4>4.2 Orchestrated multi-job work</h4>
+<p>The orchestrator does intake (clarifies the ask) and dispatches child jobs, then ends its turn. When a child finishes or asks a question, the orchestrator is resumed. It reads the child's typed <code>outputs</code>, chains the next job, and reports back to the user.</p>
+<h4>4.3 Automation trigger</h4>
+<p>A webhook, cron tick or GitHub event arrives. The Trigger Service matches it to an automation, fills in the template with <code>event.*</code>/<code>webhook.*</code> data, and creates a job under the configured project.</p>
+
+<h3 id="a5">5. Cross-cutting concerns</h3>
+<table>
+<tr><th>Concern</th><th>Approach</th></tr>
+<tr><td>Security</td><td>One sandbox per job; per-user tokens; secrets are write-only; webhook shared secrets; RBAC on every object</td></tr>
+<tr><td>Scalability</td><td>Stateless services; queue-based dispatch; autoscaled worker pools</td></tr>
+<tr><td>Reliability</td><td>Persisted state and history; jobs can resume; idempotent dispatch; heartbeats; tool timeouts</td></tr>
+<tr><td>Observability</td><td>Per-job transcripts; OpenTelemetry traces; token/cost metrics</td></tr>
+<tr><td>Governance</td><td>PR attribution; policy engine; audit log</td></tr>
+<tr><td>Cost</td><td>Per-job model choice; cost multipliers; quotas; lean context retrieval</td></tr>
+</table>
+
+<h3 id="a6">6. Technology mapping</h3>
+<table>
+<tr><th>Layer</th><th>Suggested choices</th></tr>
+<tr><td>Frontend</td><td>React / Next.js, TypeScript, WebSocket/SSE</td></tr>
+<tr><td>Services</td><td>.NET 8 / Node / Python FastAPI microservices; gRPC internally, REST externally</td></tr>
+<tr><td>Event bus</td><td>Kafka (events) + RabbitMQ / Redis Streams (work queues)</td></tr>
+<tr><td>Data</td><td>PostgreSQL, S3-compatible object store, Redis, HashiCorp Vault</td></tr>
+<tr><td>Execution</td><td>Kubernetes (Linux + Windows node pools), KubeVirt/vSphere VM pool</td></tr>
+<tr><td>AI</td><td>LiteLLM-style gateway in front of hosted and on-prem models; MCP</td></tr>
+<tr><td>Observability</td><td>OpenTelemetry, Prometheus/Grafana, ELK/Loki</td></tr>
+</table>
+
+<!-- ======================= PART B: LLD ======================= -->
+<h2>Part B: Low-Level Design</h2>
+<p>For each component this section gives its responsibilities, internal modules, interfaces (APIs/events), data, key algorithms, and failure handling.</p>
+
+<!-- B1 -->
+<div class="comp" id="b1"><h3>B1. Web UI</h3>
+<span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">WebSocket</span>
+<h4>Modules</h4>
+<table>
+<tr><th>Module</th><th>Description</th></tr>
+<tr><td>Conversation view</td><td>Chat thread with the orchestrator or a job; Markdown rendering; option buttons for <code>ask_user</code> (2–3 choices, single/multi-select)</td></tr>
+<tr><td>Job inspector</td><td>Live step timeline, tool-call cards (collapsible), plan &amp; task panels, diff viewer, files</td></tr>
+<tr><td>Document panel</td><td>Renders Markdown or sandboxed HTML (iframe, <code>sandbox="allow-scripts"</code>, strict CSP)</td></tr>
+<tr><td>Catalog screens</td><td>CRUD forms for playbooks, agents, tools, triggers, projects; JSON-schema-driven parameter forms</td></tr>
+<tr><td>State store</td><td>Server state cache (React Query) + event reducer applying realtime events by <code>seq</code></td></tr>
+</table>
+<h4>Behaviour</h4>
+<ul>
+<li>On opening a job: <code>GET /v1/jobs/{id}?detail=all</code>, then subscribe to <code>job:{id}</code> with <code>lastSeq</code> to fill any gap.</li>
+<li>Events are applied in order of <code>seq</code>; duplicates are ignored, which makes the stream idempotent.</li>
+<li>Reconnect with exponential backoff (1s → 30s) and replay from <code>lastSeq</code>.</li>
+</ul>
+</div>
+
+<!-- B2 -->
+<div class="comp" id="b2"><h3>B2. API Gateway &amp; Identity</h3>
+<span class="tag">Envoy / Kong</span><span class="tag">OIDC</span>
+<h4>Responsibilities</h4>
+<ul>
+<li>TLS termination, routing <code>/v1/*</code> to services, request IDs, CORS.</li>
+<li>AuthN: OIDC authorization-code + PKCE for the UI; personal API tokens for CLI; mTLS service tokens for workers.</li>
+<li>AuthZ: JWT claims (<code>sub, teams[], spaces[], role</code>), with per-object checks done in each service.</li>
+<li>Rate limiting: token bucket per user (e.g. 60 job creations/min) and per webhook.</li>
+<li>Webhook auth: GitHub HMAC-SHA256 signature check; custom webhook <code>X-Agent-Token</code> constant-time compare.</li>
+</ul>
+<h4>Authorization model</h4>
+<pre>can_read(user, obj) =
+    obj.owner == user
+ || obj.visibility == 'global'
+ || (obj.visibility == 'team'  &amp;&amp; obj.team_ids  ∩ user.teams  ≠ ∅)
+ || (obj.visibility == 'space' &amp;&amp; obj.space_ids ∩ user.spaces ≠ ∅)
+ || user.id ∈ obj.shared_user_ids
+can_write(user, obj) = obj.owner == user || user.role ∈ {admin} || member_role(user, obj) ∈ {owner, admin}</pre>
+<h4>Identity API</h4>
+<table><tr><th>Endpoint</th><th>Purpose</th></tr>
+<tr><td><code>GET /v1/me</code></td><td>Profile (id, username, displayName, email, role)</td></tr>
+<tr><td><code>GET /v1/me/teams</code></td><td>Teams with roles</td></tr>
+<tr><td><code>GET /v1/me/spaces</code></td><td>Accessible spaces</td></tr></table>
+</div>
+
+<!-- B3 -->
+<div class="comp" id="b3"><h3>B3. Realtime Event Channel</h3>
+<span class="tag">WebSocket</span><span class="tag">Redis pub/sub</span>
+<ul>
+<li>Stateless WS gateway pods; clients subscribe to topics <code>job:{id}</code>, <code>user:{id}</code>.</li>
+<li>Consumes the <code>job-events</code> Kafka topic → fans out to local subscribers via Redis pub/sub.</li>
+<li>Replay: recent events are read from <code>job_events</code> table (or Redis stream cache, 1h TTL) for <code>seq &gt; lastSeq</code>.</li>
+<li>Each subscription is authorized with the same <code>can_read</code> rule as the REST API.</li>
+</ul>
+<h4>Event envelope</h4>
+<pre>{
+  "jobId": "uuid", "seq": 1842, "ts": "2025-01-01T10:00:00Z",
+  "type": "step.tool_call | step.tool_result | step.message | plan.updated |
+           tasks.updated | document.updated | job.status | job.question | job.completed",
+  "payload": { ... }
+}</pre>
+</div>
+
+<!-- B4 -->
+<div class="comp" id="b4"><h3>B4. Job Service</h3>
+<span class="tag">Core</span><span class="tag">PostgreSQL</span><span class="tag">Outbox pattern</span>
+<h4>API</h4>
+<table><tr><th>Endpoint</th><th>Description</th></tr>
+<tr><td><code>POST /v1/jobs</code></td><td>Create. Body: <code>prompt, mode, repoUrl?, branch?, model?, harness?, isGuided?, projectId?, parentJobId?, files[]?, outputParameters[]?</code></td></tr>
+<tr><td><code>GET /v1/jobs?active=true</code></td><td>List active jobs visible to caller</td></tr>
+<tr><td><code>GET /v1/jobs/{id}/status</code></td><td>Poll: status, latest progress, plan, tasks, pending question</td></tr>
+<tr><td><code>GET /v1/jobs/{id}?detail=summary|status|plan|tasks|history|all&amp;historyCount=N</code></td><td>Read context; history capped at 50</td></tr>
+<tr><td><code>POST /v1/jobs/{id}/messages</code></td><td>Send input (works in any state; re-opens completed/failed jobs)</td></tr>
+<tr><td><code>POST /v1/jobs/{id}/kill</code></td><td>Cancel</td></tr>
+<tr><td><code>POST /v1/jobs/{id}/complete</code> (worker-only)</td><td>Submit summary + outputs; validated against schema</td></tr>
+</table>
+<h4>State machine</h4>
+<pre>            create
+              │
+          [queued] ──kill──► [killed]
+              │ dispatcher picks
+        [provisioning] ──error──► [failed]
+              │ runtime ready
+   ┌──────► [running] ◄──────────┐
+   │          │   │ ask_user     │ user/parent message
+   │          │   └──► [waiting_for_input]
+   │          │ task_complete (outputs valid)
+   │      [completed] ──message──► [queued] (resume, same workspace if retained)
+   │          │
+   └─ worker heartbeat lost ──► [disconnected] ──re-attach/retry──► [running] | [failed]</pre>
+<h4>Key rules</h4>
+<ul>
+<li>State changes use optimistic concurrency (<code>version</code> column) to avoid races.</li>
+<li><b>Transactional outbox</b>: each state change writes an <code>outbox</code> row in the same transaction; a relay publishes it to Kafka (<code>job.dispatch</code>, <code>job.status</code>).</li>
+<li><b>Structured outputs validation</b>: on <code>complete</code>, outputs (or the JSON file named by <code>outputs_file</code>) are validated against <code>output_parameters</code>. A missing required key or wrong type gets <code>422</code> back, the agent must retry, and the job stays <i>running</i>.</li>
+<li>Files: up to 20 files, 10 MiB each, 25 MiB total. Stored in the object store and copied into the workspace root at provisioning.</li>
+<li>Summary detail is generated at completion (agent summary + final output) so parents read cheap, small context.</li>
+</ul>
+</div>
+
+<!-- B5 -->
+<div class="comp" id="b5"><h3>B5. Orchestrator Service</h3>
+<span class="tag">Long-lived agent</span><span class="tag">Event-driven</span>
+<h4>Concept</h4>
+<p>An orchestrator is a special job (mode <code>orchestrator</code>) with a persistent conversation. It does not edit code. It has tools: <code>agent(create|list|poll|get|kill|message|list_models)</code>, <code>ask_user</code>, catalog tools, light local tools, <code>update_document</code>, <code>update_tasks</code>.</p>
+<h4>Turn model</h4>
+<ol>
+<li>A turn starts on a <b>user message</b> or a <b>system notification</b>.</li>
+<li>The runtime runs the LLM/tool loop until the model produces a turn with no tool calls, calls <code>ask_user</code>, or calls <code>task_complete</code>.</li>
+<li>Between turns the orchestrator holds no compute; its conversation is persisted.</li>
+</ol>
+<h4>Wake-up mechanism</h4>
+<pre>child job.status(completed|failed) ─┐
+child job.question                  ├─► Notification Service
+background command finished         ┘        │ lookup parent_job_id
+                                             ▼
+                     enqueue "[System]: Delegated job X has finished / is asking …"
+                     into parent conversation  ──► schedule parent turn (debounced 2s,
+                                                    coalesces several child events)</pre>
+<h4>Rules enforced</h4>
+<ul>
+<li>Polling in a loop is discouraged: the runtime rate-limits <code>poll</code> calls (e.g. at most 1 per 60s per job).</li>
+<li>Child jobs inherit <code>project_id</code>, user identity and attribution from the parent.</li>
+<li>Maximum fan-out per orchestrator (e.g. 10 concurrent children) and depth (e.g. 2) to stop runaway delegation.</li>
+</ul>
+</div>
+
+<!-- B6 -->
+<div class="comp" id="b6"><h3>B6. Trigger Service</h3>
+<span class="tag">Scheduler</span><span class="tag">Webhooks</span>
+<h4>Trigger types</h4>
+<table><tr><th>Type</th><th>Config</th><th>Mechanism</th></tr>
+<tr><td>cron</td><td>5-field expression (UTC)</td><td>Leader-elected scheduler (Redis lock / k8s lease) scans <code>next_run_at &lt;= now()</code> every 15s; computes the next run; creates a job</td></tr>
+<tr><td>github_event</td><td><code>issues:opened|edited, pull_request:opened, push</code>…</td><td>Webhook receiver verifies HMAC → normalizes → matches on (repo ∈ primary ∪ additional repos) ∧ event ∧ action filter</td></tr>
+<tr><td>webhook</td><td>Auto-generated <code>webhookId</code> + secret</td><td><code>POST /v1/webhooks/custom/{webhookId}</code> with <code>X-Agent-Token</code>; JSON body exposed as <code>webhook.*</code></td></tr>
+</table>
+<h4>Template rendering</h4>
+<p>Mustache-style templates (<code>{{event.pull_request.number}}</code>, <code>{{webhook.ticket}}</code>) are rendered in a logic-less sandbox. Values are HTML/escape-safe, and the payload is capped at 256 KB. With a <code>playbook_id</code>, the playbook's template and parameters take precedence.</p>
+<h4>API</h4>
+<p><code>GET/POST /v1/triggers</code>, <code>PATCH/DELETE /v1/triggers/{id}</code>, <code>POST /v1/triggers/{id}/toggle</code>, <code>POST /v1/triggers/{id}/run</code>.</p>
+<h4>Reliability</h4>
+<ul><li>Delivery-ID deduplication (GitHub <code>X-GitHub-Delivery</code>) kept for 24h.</li>
+<li>Missed cron runs (during downtime) run once at most, then the schedule moves forward.</li>
+<li>Every run is recorded in <code>trigger_runs</code> (status, job_id, error).</li></ul>
+</div>
+
+<!-- B7 -->
+<div class="comp" id="b7"><h3>B7. Catalog Service</h3>
+<span class="tag">Playbooks</span><span class="tag">Agents</span><span class="tag">Tools</span><span class="tag">Skills</span>
+<table>
+<tr><th>Asset</th><th>Key fields</th><th>Runtime use</th></tr>
+<tr><td>Playbook</td><td>title, prompt_template, parameters[{key,type: String|Text|FilePath|Boolean|CodeSnippet|Choice|MultiChoice, options, default, isRequired}], default_mode, tags, visibility</td><td><code>execute</code> validates parameters → renders template → creates job</td></tr>
+<tr><td>Agent Definition</td><td>name, system_prompt, model, mode, tool_ids[], input_parameters[], output_parameters[], requires_repo</td><td><code>execute</code> creates a job with the custom system prompt, the extra tools attached, and the output schema enforced</td></tr>
+<tr><td>Tool (cmd)</td><td>command_template, script_content + script_file_name, inputs_schema, timeout_seconds (default 30)</td><td>Runtime writes the script into the workspace, fills in <code>{{inputs}}</code> (shell-escaped), runs it</td></tr>
+<tr><td>Tool (MCP)</td><td>mcp_server_url, api_key (stored in Vault)</td><td>Runtime acts as MCP client; discovers tool list; proxies calls</td></tr>
+<tr><td>Skill</td><td>name, SKILL.md + supporting files, tags</td><td><code>search</code> → <code>load</code> into job; <code>get/run</code> injects instructions into context</td></tr>
+</table>
+<h4>Design points</h4>
+<ul>
+<li>Every asset is versioned (<code>asset_versions</code> table); jobs record the version they used, so runs can be reproduced.</li>
+<li>Search: PostgreSQL full-text (tsvector over name/description/tags) plus sort options (<code>name, updatedAt, runCount</code>).</li>
+<li><code>run_count</code> is incremented asynchronously from <code>job.completed</code> events.</li>
+</ul>
+</div>
+
+<!-- B8 -->
+<div class="comp" id="b8"><h3>B8. Project Service</h3>
+<ul>
+<li>Fields: name, description, home <code>space_id</code>, <code>team_ids[]</code>, <code>access_space_ids[]</code>, <code>user_ids[]</code>, <code>visibility (private|global)</code>.</li>
+<li><b>Env vars</b>: <code>PUT /v1/projects/{id}/env</code> (merge), <code>DELETE</code> keys. Keys must match <code>[A-Za-z_][A-Za-z0-9_]*</code>. Values are encrypted in Vault (<code>kv/projects/{id}</code>). <code>list_env</code> returns keys only.</li>
+<li>When a job is provisioned, the Dispatcher fetches env values through a short-lived Vault token scoped to that project and injects them as process env vars. They are never written to logs.</li>
+<li>Only the project owner or admin can change env vars or sharing.</li>
+</ul>
+</div>
+
+<!-- B9 -->
+<div class="comp" id="b9"><h3>B9. Dispatcher &amp; Worker Manager</h3>
+<span class="tag">Kubernetes</span><span class="tag">VM pool</span>
+<h4>Worker selection</h4>
+<pre>worker_type =
+  harness in {external_a, external_b}   → ExternalHarnessAdapter
+  mode == computer_use &amp;&amp; target=local  → user's Desktop Agent (worker_id, must have computer_use_local=true)
+  mode == computer_use                  → VM pool (vm_cpu default 2, vm_memory_gib default 4, capped)
+  repo/platform requires Windows        → windows_container pool
+  else                                  → linux_container pool</pre>
+<h4>Provisioning steps</h4>
+<ol>
+<li>Consume <code>job.dispatch</code> (consumer group; at-least-once delivery; the job row is locked with <code>SELECT … FOR UPDATE SKIP LOCKED</code>).</li>
+<li>Take a warm sandbox from the pre-warmed pool (target: under 5s), or create a new pod/VM.</li>
+<li>Mount an ephemeral workspace volume; clone the repo (shallow) using the user's forge token; check out the branch (fail fast if missing).</li>
+<li>Copy any attached files into the workspace root; inject env vars; write runtime config (job id, model, tools, mode prompt).</li>
+<li>Start the Agent Runtime; it registers through gRPC <code>WorkerHello</code>; the job moves to <i>running</i>.</li>
+</ol>
+<h4>Lifecycle</h4>
+<ul>
+<li>Heartbeat every 10s; 3 missed heartbeats mark the job <i>disconnected</i>; it is then re-attached or retried (at most 2 times).</li>
+<li>Workspaces are kept for N hours after completion so follow-up messages resume in the same workspace, then garbage-collected (with an optional snapshot to the object store).</li>
+<li>Sandbox hardening: non-root user, seccomp, no privileged mode, CPU/memory limits, egress allow-list (forge, LLM gateway, package mirrors, approved hosts).</li>
+<li>Local Desktop Agents connect <b>outbound</b> over WebSocket (no inbound ports) and get jobs pushed over that connection.</li>
+</ul>
+</div>
+
+<!-- B10 -->
+<div class="comp" id="b10"><h3>B10. Agent Runtime</h3>
+<span class="tag">Agent loop</span><span class="tag">Python/.NET</span>
+<h4>Internal modules</h4>
+<table>
+<tr><th>Module</th><th>Responsibility</th></tr>
+<tr><td>Prompt Builder</td><td>Puts together the system prompt (mode prompt + agent definition + attribution + env info + repo structure), tool schemas, loaded skills, conversation</td></tr>
+<tr><td>Context Manager</td><td>Token budgeting; trims tool results that are too large; summarizes older turns once over ~70% of the context window; pins key messages</td></tr>
+<tr><td>LLM Client</td><td>Calls the LLM Gateway with streaming; parses tool calls (supports parallel tool calls)</td></tr>
+<tr><td>Tool Router</td><td>Validates arguments against the JSON schema; sends calls to the Tool Executor; runs independent calls in parallel</td></tr>
+<tr><td>Plan/Task Tracker</td><td>Keeps the live plan and task list (<code>update_tasks</code>); emits events</td></tr>
+<tr><td>Completion Guard</td><td>Blocks <code>task_complete</code> until required outputs are present; enforces "every turn must have a tool call" for autonomous modes</td></tr>
+<tr><td>Event Emitter</td><td>Streams step events to the Job Service over gRPC (batched every 250 ms)</td></tr>
+</table>
+<h4>Loop (pseudo-code)</h4>
+<pre>ctx = PromptBuilder.build(job)
+while True:
+    resp = LLM.chat(ctx.messages, tools=ctx.tools, model=job.model)
+    emit(step.message, resp.text)
+    if not resp.tool_calls:
+        if job.mode == 'orchestrator': end_turn(); break      # wait for wake-up
+        ctx.add_system("Keep going: call a tool or task_complete"); continue
+    results = parallel_map(ToolRouter.execute, resp.tool_calls)
+    for r in results:
+        ctx.add_tool_result(ContextManager.truncate(r))
+        if r.tool == 'ask_user':      set_status(waiting_for_input); suspend_until_reply()
+        if r.tool == 'task_complete': 
+            if CompletionGuard.ok(r): finalize(r); return
+            ctx.add_tool_error("missing required outputs: ...")
+    ContextManager.compact_if_needed(ctx)
+    if budget_exceeded(job): fail("step/token budget exceeded")</pre>
+<h4>Limits (configurable)</h4>
+<p>Max steps per job (e.g. 300), max tokens per job, wall-clock timeout (e.g. 4h), max tool-output size passed back to the model (e.g. 30 KB, with the rest saved to a file).</p>
+</div>
+
+<!-- B11 -->
+<div class="comp" id="b11"><h3>B11. Tool Executor</h3>
+<table>
+<tr><th>Tool family</th><th>Tools</th><th>Implementation notes</th></tr>
+<tr><td>Filesystem</td><td>read_file, write_file, list_files, apply_diff, smart_grep, list_structures</td><td>Paths confined to the workspace (realpath check); apply_diff needs a unique exact match; list_structures uses tree-sitter</td></tr>
+<tr><td>Shell</td><td>run_command (foreground / background / interactive session)</td><td>PTY sessions keyed by session_id; default 30s timeout; background jobs send their completion event to the agent; output capped</td></tr>
+<tr><td>VCS</td><td>git, gh CLI</td><td>Credential helper serves the user's token; PR body must end with the attribution footer (checked by a pre-PR hook)</td></tr>
+<tr><td>Knowledge</td><td>web_search, code search, ask_llm</td><td>Through the Integration Connectors and LLM Gateway</td></tr>
+<tr><td>Human</td><td>ask_user, update_document, update_tasks, send_file_to_user</td><td>ask_user allows 2–3 options; document HTML is sanitized and sandboxed</td></tr>
+<tr><td>Platform</td><td>agent, playbooks, triggers, projects, tools, agents, skills</td><td>Thin clients calling the control-plane APIs with the user's delegated token</td></tr>
+<tr><td>Custom</td><td>cmd tools, MCP tools</td><td>cmd: script written to disk, inputs shell-escaped, timeout_seconds enforced. MCP: JSON-RPC over HTTP/SSE with the API key from Vault</td></tr>
+</table>
+<p><b>Error contract:</b> every tool returns <code>{ok, output, error, truncated, durationMs}</code>. Errors are returned to the model as observations (they do not crash the loop), so the agent can recover.</p>
+</div>
+
+<!-- B12 -->
+<div class="comp" id="b12"><h3>B12. LLM Gateway &amp; Model Registry</h3>
+<span class="tag">OpenAI-compatible API</span>
+<ul>
+<li><b>Interface</b>: <code>POST /llm/v1/chat/completions</code> (OpenAI-compatible, tool calling, streaming) for every provider. Adapters translate to Anthropic, Google, vLLM/on-prem and similar formats.</li>
+<li><b>Model Registry</b>: <code>models(key, provider, upstream_id, context_window, supports_tools, supports_vision, cost_multiplier, enabled, allowed_modes)</code>. <code>list_models</code> returns the keys available for a harness.</li>
+<li><b>Routing</b>: the explicit model key wins. Otherwise the mode default applies. If the provider fails (429/5xx), the gateway retries with jittered backoff, then falls back to a model of the same class if policy allows.</li>
+<li><b>Metering</b>: records prompt/completion tokens × cost multiplier per job/user/project in <code>usage_ledger</code>. Quotas are checked before each call.</li>
+<li><b>Safety</b>: PII/secret redaction filter on outgoing prompts (regex + entropy check for tokens); prompt-injection heuristics flag content from tool output.</li>
+<li><b>Caching</b>: provider prompt caching for stable system prompts (big cost saving on long loops).</li>
+</ul>
+</div>
+
+<!-- B13 -->
+<div class="comp" id="b13"><h3>B13. Integration Connectors</h3>
+<table>
+<tr><th>Connector</th><th>Auth</th><th>Operations</th></tr>
+<tr><td>Git forge (GitHub Enterprise)</td><td>User PAT / GitHub App installation token</td><td>clone, push, PR create/edit, code search, webhook ingest</td></tr>
+<tr><td>Jira (MCP server)</td><td>User PAT</td><td>get/search (JQL)/create/update/transition/assign issues, comments, sprints, boards, epic links, attachments</td></tr>
+<tr><td>SMTP relay</td><td>Internal relay</td><td>Send email (sender domain allow-listed)</td></tr>
+<tr><td>Web search</td><td>Service key</td><td>Web + scholarly results with retrieval timestamps</td></tr>
+<tr><td>MCP generic</td><td>Per-tool API key</td><td>Tool discovery and invocation</td></tr>
+</table>
+<p>Writes are limited by the user's own token permissions; a 403 is passed back to the agent and shown to the user ("token may lack permission").</p>
+</div>
+
+<!-- B14 -->
+<div class="comp" id="b14"><h3>B14. Notification Service</h3>
+<ul>
+<li>Consumes <code>job.status</code>, <code>job.question</code>, <code>command.finished</code>.</li>
+<li>Routing: if a parent orchestrator exists, the message is injected into the parent conversation and a turn is scheduled. Otherwise the user gets a UI toast/inbox entry and optionally email/Teams.</li>
+<li>The "finished" notification includes the child's summary, outputs and links (PR URL, files), so the parent rarely needs another <code>get</code>.</li>
+<li>Idempotency key <code>(child_job_id, event_seq)</code> prevents duplicate wake-ups.</li>
+</ul>
+</div>
+
+<!-- B15 -->
+<div class="comp" id="b15"><h3>B15. Data Layer: Core Schema</h3>
+<pre>users(id PK, username, display_name, email, role, created_at)
+teams(id PK, name)            team_members(team_id, user_id, role)
+spaces(id PK, name)           space_members(space_id, user_id, role)
+
+projects(id PK, name, description, space_id FK, visibility, owner_id, created_at)
+project_access(project_id, principal_type[team|space|user], principal_id)
+
+jobs(id PK uuid, parent_job_id FK NULL, owner_id FK, project_id FK NULL,
+     mode, harness, model, repo_url, branch, is_guided,
+     status, version int, worker_id, workspace_ref,
+     prompt text, output_schema jsonb, outputs jsonb, summary text,
+     pr_urls text[], created_at, started_at, finished_at)
+job_messages(id PK, job_id FK, seq, role[user|assistant|tool|system], content jsonb, tokens, created_at)
+job_events(job_id, seq, type, payload jsonb, ts)          -- partitioned by month
+job_files(id PK, job_id FK, name, size, object_key, direction[in|out])
+job_plan(job_id PK, markdown, updated_at)   job_tasks(job_id PK, markdown, updated_at)
+
+playbooks(id PK, owner_id, title, description, prompt_template, parameters jsonb,
+          default_mode, tags text[], visibility, run_count, version)
+agent_definitions(id PK, owner_id, name UNIQUE, display_name, system_prompt, model, mode,
+          input_parameters jsonb, output_parameters jsonb, requires_repo, visibility, version)
+agent_tools(agent_id, tool_id)
+tools(id PK, owner_id, name UNIQUE, display_name, execution_type[cmd|mcp],
+      command_template, script_file_name, script_object_key, mcp_server_url,
+      secret_ref, inputs_schema jsonb, timeout_seconds, visibility, version)
+skills(id PK, name, description, tags, bundle_object_key, version)
+asset_shares(asset_type, asset_id, principal_type, principal_id)
+asset_versions(asset_type, asset_id, version, snapshot jsonb, created_at)
+
+triggers(id PK, name, project_id FK, trigger_type, cron_expression, github_events jsonb,
+         webhook_id UNIQUE, webhook_secret_ref, repo_url, branch, additional_repos jsonb,
+         prompt, playbook_id FK NULL, mode, model, is_guided, enabled, next_run_at)
+trigger_runs(id PK, trigger_id FK, fired_at, source_delivery_id, job_id FK, status, error)
+
+workers(id PK, type, owner_id NULL, capabilities jsonb, status, last_heartbeat)
+models(key PK, provider, upstream_id, context_window, cost_multiplier, flags jsonb, enabled)
+usage_ledger(id PK, job_id, user_id, project_id, model_key, prompt_tokens, completion_tokens, cost, ts)
+audit_log(id PK, actor_id, action, object_type, object_id, details jsonb, ts)
+outbox(id PK, topic, key, payload jsonb, created_at, published_at NULL)</pre>
+<h4>Storage choices</h4>
+<ul>
+<li><b>PostgreSQL</b> (primary + read replicas): all metadata; <code>job_events</code>/<code>job_messages</code> partitioned by time.</li>
+<li><b>Object store</b>: <code>jobs/{id}/files/*</code>, <code>jobs/{id}/transcript.jsonl.gz</code>, workspace snapshots, tool scripts, skill bundles.</li>
+<li><b>Redis</b>: realtime fan-out, session presence, rate-limit buckets, distributed locks, short-term event replay.</li>
+<li><b>Kafka topics</b>: <code>job.dispatch</code>, <code>job-events</code>, <code>job.status</code>, <code>trigger.fired</code>, <code>usage</code>.</li>
+</ul>
+</div>
+
+<!-- B16 -->
+<div class="comp" id="b16"><h3>B16. Secrets &amp; Security</h3>
+<table>
+<tr><th>Threat</th><th>Control</th></tr>
+<tr><td>Secret leakage to the LLM or logs</td><td>Secrets kept in Vault; injected only as env vars; log scrubber; agents are told never to print env values; gateway redaction</td></tr>
+<tr><td>Sandbox escape / lateral movement</td><td>Separate pod/VM per job, no privileged mode, gVisor/Kata optional, network policies, egress allow-list</td></tr>
+<tr><td>Prompt injection from repo/web content</td><td>System-level rules take priority over repository content; attribution footer cannot be removed; risky actions (deletes) need user confirmation</td></tr>
+<tr><td>Privilege escalation</td><td>Agents act only with the initiating user's delegated, scoped tokens; RBAC checked server-side</td></tr>
+<tr><td>Webhook spoofing</td><td>HMAC/shared-secret verification, replay protection with delivery IDs</td></tr>
+<tr><td>Data residency</td><td>On-prem model options; per-project policy restricting which models may be used</td></tr>
+</table>
+</div>
+
+<!-- B17 -->
+<div class="comp" id="b17"><h3>B17. Observability &amp; Governance</h3>
+<ul>
+<li><b>Tracing</b>: an OpenTelemetry trace per job; spans for each LLM call and tool call; <code>job_id</code> as baggage across services.</li>
+<li><b>Metrics</b>: queue depth, time-to-start (p50/p95), job success rate by mode/model, tokens/job, cost/project, tool error rate, sandbox pool utilization.</li>
+<li><b>Logs</b>: structured JSON, secrets redacted, kept for 30 days in hot storage and 1 year in cold storage.</li>
+<li><b>Governance</b>: policy engine hooks (pre-PR, pre-merge) for coding standards and compliance; audit log of who started what job, which assets were used, and which PRs were opened; mandatory PR footer with user and job link.</li>
+<li><b>Quality signals</b>: thumbs-up/down on jobs, PR merge rate, re-open rate. These feed model and prompt evaluation dashboards.</li>
+</ul>
+</div>
+
+<!-- B18 -->
+<div class="comp" id="b18"><h3>B18. Deployment Topology</h3>
+<pre>                 ┌──────────── DNS: myautonomous-ai-agents.com ────────────┐
+                 │                     WAF / LB                             │
+                 └──────────────┬──────────────────────────────────────────┘
+          ┌─────────────────────┴───────────────────────┐
+          │  K8s cluster: control plane namespace         │
+          │  api-gateway ×3   ws-gateway ×3               │
+          │  job-svc ×3  orchestrator-svc ×2  trigger ×2 │
+          │  catalog ×2  project ×2  notify ×2  dispatcher ×3 │
+          │  llm-gateway ×3   outbox-relay ×2             │
+          └───────┬──────────────┬───────────────┬────────┘
+                  │              │               │
+      ┌───────────┴──┐   ┌───────┴──────┐  ┌─────┴──────────────┐
+      │ Data tier     │   │ Worker pools  │  │ External           │
+      │ Postgres HA   │   │ linux nodes   │  │ LLM providers      │
+      │ Kafka ×3      │   │ windows nodes │  │ On-prem GPU (vLLM) │
+      │ Redis cluster │   │ VM pool       │  │ GitHub / Jira      │
+      │ Object store  │   │ warm pool     │  └────────────────────┘
+      │ Vault HA      │   └──────────────┘
+      └──────────────┘          ▲  outbound WS
+                         User Desktop Agents</pre>
+<ul>
+<li>Control-plane services are scaled with HPA on CPU and RPS. Worker pools are scaled with KEDA on <code>job.dispatch</code> lag.</li>
+<li>Multi-AZ; PostgreSQL synchronous replica; RPO ≤ 5 min, RTO ≤ 30 min.</li>
+<li>Blue/green releases for services; the runtime image is versioned and pinned per job so behaviour stays consistent across resumes.</li>
+</ul>
+</div>
+
+</body></html>
+
+<hr>
+<footer style="font-size:12px;opacity:0.7;font-style:italic">Generated by <a href="https://howler.dell.com">Howler</a><br>Model: claude-opus-5-5<br>Job Link: <a href="https://howler.dell.com/job/c1bfacf2-0261-4a0f-b6dc-1598c0aa7a2e">https://howler.dell.com/job/c1bfacf2-0261-4a0f-b6dc-1598c0aa7a2e</a></footer>
